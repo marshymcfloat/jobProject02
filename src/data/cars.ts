@@ -118,7 +118,7 @@ export const cars: Car[] = [
     accent: "0 50% 45%",
     logo: bydLogo,
     logoInvert: true,
-    imagePosition: "center 7h5%",
+    imagePosition: "center 75%",
   },
 ];
 

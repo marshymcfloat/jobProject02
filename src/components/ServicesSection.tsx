@@ -200,6 +200,32 @@ const ServicesSection = () => {
     );
   }, []);
 
+  // Scroll a service trigger to a consistent position in the viewport
+  const scrollToService = useCallback((serviceId: string) => {
+    // Wait for accordion to expand before measuring
+    setTimeout(() => {
+      const trigger = triggerRefs.current.get(serviceId);
+      const section = sectionRef.current;
+      if (!trigger || !section) return;
+
+      // Target: place the trigger at ~30% from the top of the viewport
+      // This keeps it consistent for all items
+      const triggerRect = trigger.getBoundingClientRect();
+      const targetY = window.scrollY + triggerRect.top - window.innerHeight * 0.3;
+
+      // Don't scroll above the section start (with some header offset)
+      const sectionTop = section.getBoundingClientRect().top + window.scrollY - 100;
+      const clampedY = Math.max(targetY, sectionTop);
+
+      const lenis = getLenisInstance();
+      if (lenis) {
+        lenis.scrollTo(clampedY, { duration: 1.2 });
+      } else {
+        window.scrollTo({ top: clampedY, behavior: 'smooth' });
+      }
+    }, 150);
+  }, []);
+
   // Listen for external "open this service" events from Header dropdown
   useEffect(() => {
     const handler = (e: Event) => {
@@ -207,25 +233,12 @@ const ServicesSection = () => {
       setOpenItem(serviceId);
       requestAnimationFrame(() => {
         animateImageIn(serviceId);
-        // Center the service item in viewport after accordion opens
-        setTimeout(() => {
-          const trigger = triggerRefs.current.get(serviceId);
-          if (trigger) {
-            const rect = trigger.getBoundingClientRect();
-            const targetY = window.scrollY + rect.top - window.innerHeight / 2 + rect.height / 2;
-            const lenis = getLenisInstance();
-            if (lenis) {
-              lenis.scrollTo(targetY, { duration: 1.2 });
-            } else {
-              window.scrollTo({ top: targetY, behavior: 'smooth' });
-            }
-          }
-        }, 100);
+        scrollToService(serviceId);
       });
     };
     window.addEventListener('open-service', handler);
     return () => window.removeEventListener('open-service', handler);
-  }, [animateImageIn]);
+  }, [animateImageIn, scrollToService]);
 
   const setImageRef = useCallback(
     (id: string, node: HTMLDivElement | null) => {

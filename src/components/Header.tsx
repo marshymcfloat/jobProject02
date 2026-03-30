@@ -75,11 +75,7 @@ const Header = ({ onOpenNavSheet }: HeaderProps) => {
 
   const handleServiceClick = useCallback((target: string) => {
     setDropdownOpen(false);
-    // Scroll to services section first, then open the specific service accordion
-    scrollToTarget("services");
-    setTimeout(() => {
-      window.dispatchEvent(new CustomEvent("open-service", { detail: target }));
-    }, 400);
+    window.dispatchEvent(new CustomEvent("open-service", { detail: target }));
   }, []);
 
   return (

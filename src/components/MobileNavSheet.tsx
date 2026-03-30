@@ -50,6 +50,13 @@ const MobileNavSheet = ({ isOpen, onClose }: MobileNavSheetProps) => {
     setTimeout(() => scrollToTarget(target), 500);
   };
 
+  const handleServiceClick = (target: string) => {
+    onClose();
+    setTimeout(() => {
+      window.dispatchEvent(new CustomEvent("open-service", { detail: target }));
+    }, 500);
+  };
+
   if (!isOpen) return null;
 
   return (
@@ -82,13 +89,6 @@ const MobileNavSheet = ({ isOpen, onClose }: MobileNavSheetProps) => {
               </svg>
             </button>
           </div>
-          <div className="px-5 pb-3 flex items-center gap-3 text-sm font-medium text-secondary-foreground font-body">
-            <a href="tel:+4791248032" className="hover:text-foreground transition-colors">+47 912 48 032</a>
-            <span className="w-px h-3 bg-border" />
-            <span>Org. nr. 923 077 634</span>
-            <span className="w-px h-3 bg-border" />
-            <LanguageToggle />
-          </div>
         </div>
 
         {/* Scrollable nav content */}
@@ -115,7 +115,7 @@ const MobileNavSheet = ({ isOpen, onClose }: MobileNavSheetProps) => {
                       {SERVICES.map((service) => (
                         <button
                           key={service.target}
-                          onClick={() => handleNavClick(service.target)}
+                          onClick={() => handleServiceClick(service.target)}
                           className="block w-full text-left py-3 font-body text-base text-secondary-foreground hover:text-foreground transition-colors"
                         >
                           {t(service.key)}
@@ -138,13 +138,18 @@ const MobileNavSheet = ({ isOpen, onClose }: MobileNavSheetProps) => {
         </div>
 
         {/* Fixed bottom area */}
-        <div className="flex-shrink-0 border-t border-subtle p-5 space-y-2">
-          <p className="font-body text-sm font-medium text-secondary-foreground">
-            Singusdalsveien 95, 3750 Drangedal
-          </p>
-          <p className="font-body text-sm font-medium text-muted-foreground">
-            © 2026 AK Anleggstjenester AS
-          </p>
+        <div className="flex-shrink-0 border-t border-subtle p-5">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground font-body">
+            <a href="tel:+4791248032" className="hover:text-foreground transition-colors">+47 912 48 032</a>
+            <span className="w-px h-3 bg-border" />
+            <span>Org. nr. 923 077 634</span>
+          </div>
+          <div className="flex items-center justify-between mt-2">
+            <p className="font-body text-[11px] text-muted-foreground/60">
+              Singusdalsveien 95, 3750 Drangedal
+            </p>
+            <LanguageToggle />
+          </div>
         </div>
       </div>
     </div>
