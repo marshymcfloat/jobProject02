@@ -1,167 +1,43 @@
-import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Facebook, User, Star, Quote } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-gsap.registerPlugin(ScrollTrigger);
-
-const REVIEWS = [
-  {
-    name: "Tony Brakstad Hatland",
-    text: "Kundevennlig og imøtekommende firma. Kudos til Steinar for prosess og service!",
-  },
-  {
-    name: "Thea Elinor Marthinsen",
-    text: "Veldig fornøyd med kjøpsopplevelse hos Star Bil. Thomas har vist fantastisk god kundeservice og har strukket seg langt for våre ønsker og behov. Tusen takk for en flott opplevelse og godt bilkjøp",
-  },
-  {
-    name: "Therese Andreassen",
-    text: "Flinke selgere og fantastisk service.",
-  },
-  {
-    name: "Anne-Lene Viken",
-    text: "Årets selger og vel så det. Vi farta land og strand for å kjøpe bil. Etter å ha blitt oversett i såpass mange bilbutikker, var det ikkje tvil for oss kor troverdigheten var. Thomas er audmjuk og ærleg — han sjekker det han er usikker på og latar ikkje som om han er nokon andre enn seg sjølv. Star Bil har gode energier i alle ledd.",
-  },
-  {
-    name: "Ingjerd Åsen",
-    text: "God service! Liker meg der.",
-  },
-  {
-    name: "Kristine Dale Gulløy",
-    text: "Fantastisk service og flott utført arbeid! Anbefales absolutt",
-  },
-];
-
+/**
+ * Thin review strip — dark bg with orange accent,
+ * links to Facebook reviews page.
+ * Matches the reference: "Rated by real clients" + CTA button.
+ */
 const ReviewsSection = () => {
-  const sectionRef = useRef<HTMLElement>(null);
   const { t } = useTranslation();
 
-  useEffect(() => {
-    if (!sectionRef.current) return;
-
-    const cards =
-      sectionRef.current.querySelectorAll<HTMLElement>("[data-review]");
-    const tweens: gsap.core.Tween[] = [];
-    cards.forEach((el, i) => {
-      tweens.push(gsap.fromTo(
-        el,
-        { y: 30, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.7,
-          delay: i * 0.08,
-          ease: "power3.out",
-          scrollTrigger: { trigger: el, start: "top 92%", once: true },
-        },
-      ));
-    });
-
-    return () => tweens.forEach((t) => t.kill());
-  }, []);
-
   return (
-    <section ref={sectionRef} className="section-spacing industrial-texture">
-      <div className="max-w-site mx-auto section-padding">
-        {/* Header */}
-        <div className="flex items-center justify-between gap-4 mb-10 lg:mb-14">
+    <section className="bg-[hsl(210_12%_10%)] border-y border-white/10">
+      <div className="max-w-site mx-auto section-padding py-6 lg:py-8">
+        {/* Desktop: side by side | Mobile: centered stack */}
+        <div className="flex flex-col items-center text-center sm:flex-row sm:items-center sm:justify-between sm:text-left gap-4">
+          {/* Text */}
           <div>
-            <div className="flex items-center gap-3 mb-5">
-              <span className="block w-8 h-px bg-accent" />
-              <Facebook className="w-4 h-4 text-accent" />
-              <span className="font-display text-sm font-semibold tracking-wide text-accent">
-                {t("reviews.label")}
-              </span>
-              <span className="hidden sm:block w-px h-3.5 bg-border" />
-              <div className="hidden sm:flex items-center gap-0.5">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star
-                    key={i}
-                    className="w-3 h-3 fill-accent text-accent"
-                  />
-                ))}
-                <span className="ml-1 font-body text-sm font-medium text-muted-foreground">
-                  5.0
-                </span>
-              </div>
-            </div>
-            <h2
-              className="font-display font-700 uppercase leading-[0.95] text-foreground"
-              style={{ fontSize: "clamp(1.75rem, 3.5vw, 3rem)" }}
-            >
+            <h3 className="font-display font-bold text-white text-base lg:text-lg mb-1">
               {t("reviews.heading")}
-            </h2>
+            </h3>
+            <p className="font-body text-xs sm:text-sm font-medium text-white/70">
+              {t("reviews.description")}
+            </p>
           </div>
 
+          {/* CTA */}
           <a
-            href="https://web.facebook.com/starbilsalg/reviews"
+            href="#"
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden sm:inline-flex items-center gap-2 font-display text-sm font-semibold tracking-wide text-primary hover:text-foreground transition-colors duration-300"
+            className="shrink-0 inline-flex items-center gap-3 bg-white text-[hsl(210_12%_10%)] font-display font-bold text-xs sm:text-sm tracking-wide px-5 sm:px-6 py-2.5 sm:py-3 hover:bg-white/90 transition-colors duration-300"
           >
-            {t("reviews.seeAll")}
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 14 14">
-              <path
-                d="M5 2h7v7M12 2L2 12"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
+            <svg className="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none">
+              <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
+              <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+              <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18A10.96 10.96 0 0 0 1 12c0 1.77.42 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+              <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
             </svg>
-          </a>
-        </div>
-
-        {/* Reviews — 3-col masonry-style grid */}
-        <div className="columns-1 sm:columns-2 lg:columns-3 gap-4 lg:gap-5 space-y-4 lg:space-y-5">
-          {REVIEWS.map((review, idx) => (
-            <div
-              key={idx}
-              data-review
-              className="break-inside-avoid group relative border-l-2 border-accent/40 hover:border-accent pl-5 lg:pl-6 py-4 transition-colors duration-300"
-            >
-              {/* Decorative quote */}
-              <Quote className="w-5 h-5 text-accent/25 mb-3 -scale-x-100" />
-
-              {/* Review body */}
-              <p className="font-body text-sm lg:text-[15px] text-secondary-foreground leading-relaxed mb-4">
-                {review.text}
-              </p>
-
-              {/* Author */}
-              <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-full bg-secondary flex items-center justify-center shrink-0">
-                  <User className="w-3.5 h-3.5 text-muted-foreground" />
-                </div>
-                <div>
-                  <p className="font-display text-sm font-bold text-foreground leading-tight">
-                    {review.name}
-                  </p>
-                  <div className="flex gap-px mt-0.5">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star
-                        key={i}
-                        className="w-2.5 h-2.5 fill-accent text-accent"
-                      />
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Mobile CTA */}
-        <div className="mt-8 sm:hidden">
-          <a
-            href="https://web.facebook.com/starbilsalg/reviews"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 font-display text-sm font-semibold tracking-wide text-primary hover:text-foreground transition-colors duration-300"
-          >
-            {t("reviews.seeAllReviews")}
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 14 14">
+            {t("reviews.readReviews")}
+            <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5" fill="none" viewBox="0 0 14 14">
               <path
                 d="M5 2h7v7M12 2L2 12"
                 stroke="currentColor"

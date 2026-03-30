@@ -83,8 +83,8 @@ const Header = ({ onOpenNavSheet }: HeaderProps) => {
       {/* Topbar - desktop only */}
       <div className="hidden lg:block bg-accent">
         <div className="max-w-site mx-auto section-padding">
-          <div className="flex items-center justify-between py-2 text-sm font-medium font-body tracking-normal">
-            <div className="flex items-center gap-3 text-white/90">
+          <div className="flex items-center justify-between py-1 text-xs font-normal font-body">
+            <div className="flex items-center gap-3 text-white/75">
               <a
                 href="tel:+4791248032"
                 className="hover:text-white transition-colors duration-300"
@@ -92,7 +92,7 @@ const Header = ({ onOpenNavSheet }: HeaderProps) => {
                 +47 912 48 032
               </a>
             </div>
-            <div className="flex items-center gap-3 text-white/90">
+            <div className="flex items-center gap-3 text-white/75">
               <span>Org. nr. 923 077 634</span>
               <LanguageToggle />
             </div>

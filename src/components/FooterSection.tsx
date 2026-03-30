@@ -20,10 +20,9 @@ const FooterSection = () => {
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_1px_1fr] gap-0">
           {/* ── Left: Brand hero ── */}
           <div className="flex flex-col justify-center py-8 lg:py-20 lg:pr-16">
-            {/* Mobile: compact row | Desktop: stacked */}
-            <div className="flex items-center gap-3 lg:block mb-4 lg:mb-6">
-              <img src={logo} alt="AK Anleggstjenester" className="h-12 lg:h-28 w-auto lg:mb-6" loading="lazy" />
-              <div className="lg:block">
+            <div className="flex items-center gap-3 mb-4 lg:mb-6">
+              <img src={logo} alt="AK Anleggstjenester" className="h-12 lg:h-16 w-auto" loading="lazy" />
+              <div>
                 <span className="font-display font-bold uppercase tracking-normal text-foreground leading-tight block text-base lg:text-left"
                   style={{ fontSize: 'clamp(1.1rem, 2.5vw, 2rem)' }}>
                   AK

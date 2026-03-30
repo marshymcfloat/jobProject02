@@ -17,7 +17,19 @@
       "Bash(grep -rn \"console\\\\.\\\\\\(log\\\\|warn\\\\\\)\" src/ --include=*.tsx --include=*.ts)",
       "Bash(grep -rn \"useQuery\\\\|useMutation\" src/ --include=*.tsx --include=*.ts)",
       "Bash(grep -rn recharts src/ --include=*.tsx --include=*.ts)",
-      "Bash(npm install:*)"
+      "Bash(npm install:*)",
+      "WebFetch(domain:www.pexels.com)",
+      "WebSearch",
+      "WebFetch(domain:images.pexels.com)",
+      "Bash(xargs -I{} wc -c \"{}\")",
+      "Bash(curl -sL \"https://images.pexels.com/photos/2348359/pexels-photo-2348359.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2\" -o vehicle-rental.jpg)",
+      "Bash(curl -sL \"https://images.pexels.com/photos/5707124/pexels-photo-5707124.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2\" -o light-vehicle.jpg)",
+      "Bash(curl -sL \"https://images.pexels.com/photos/1078884/pexels-photo-1078884.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2\" -o machine-rental.jpg)",
+      "Bash(curl -sL \"https://images.pexels.com/photos/3930091/pexels-photo-3930091.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2\" -o equipment-rental.jpg)",
+      "Bash(npx sharp-cli:*)",
+      "Bash(for f:*)",
+      "Bash(do npx:*)",
+      "Bash(done)"
     ]
   }
 }

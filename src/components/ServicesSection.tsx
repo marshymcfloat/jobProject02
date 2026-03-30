@@ -11,10 +11,10 @@ import * as AccordionPrimitive from "@radix-ui/react-accordion";
 import { scrollToTarget, getLenisInstance } from "@/hooks/use-lock-scroll";
 import { useTranslation } from "react-i18next";
 
-import car1a from "@/assets/cars/car1-a.jpg";
-import car2a from "@/assets/cars/car2-a.jpg";
-import car3a from "@/assets/cars/car3-b.jpg";
-import car4a from "@/assets/cars/car4-a.jpg";
+import svcVehicle from "@/assets/services/vehicle-rental.jpg";
+import svcLightVehicle from "@/assets/services/light-vehicle.jpg";
+import svcMachine from "@/assets/services/machine-rental.jpg";
+import svcEquipment from "@/assets/services/equipment-rental.jpg";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -110,7 +110,7 @@ const ServicesSection = () => {
       title: t("services.vehicleRental"),
       subtitle: t("services.vehicleRentalSub"),
       description: t("services.vehicleRentalDesc"),
-      image: car1a,
+      image: svcVehicle,
     },
     {
       id: "service-light-vehicle",
@@ -118,7 +118,7 @@ const ServicesSection = () => {
       title: t("services.lightMotorVehicles"),
       subtitle: t("services.lightMotorVehiclesSub"),
       description: t("services.lightMotorVehiclesDesc"),
-      image: car2a,
+      image: svcLightVehicle,
     },
     {
       id: "service-machine",
@@ -126,7 +126,7 @@ const ServicesSection = () => {
       title: t("services.machineRental"),
       subtitle: t("services.machineRentalSub"),
       description: t("services.machineRentalDesc"),
-      image: car3a,
+      image: svcMachine,
     },
     {
       id: "service-equipment",
@@ -134,7 +134,7 @@ const ServicesSection = () => {
       title: t("services.equipmentRental"),
       subtitle: t("services.equipmentRentalSub"),
       description: t("services.equipmentRentalDesc"),
-      image: car4a,
+      image: svcEquipment,
     },
   ];
 
@@ -202,14 +202,16 @@ const ServicesSection = () => {
 
   // Scroll a service trigger to a consistent position in the viewport
   const scrollToService = useCallback((serviceId: string) => {
-    // Wait for accordion to expand before measuring
+    // Wait for accordion to fully expand before measuring
     setTimeout(() => {
+      // Refresh positions first so everything is accurate
+      ScrollTrigger.refresh();
+
       const trigger = triggerRefs.current.get(serviceId);
       const section = sectionRef.current;
       if (!trigger || !section) return;
 
       // Target: place the trigger at ~30% from the top of the viewport
-      // This keeps it consistent for all items
       const triggerRect = trigger.getBoundingClientRect();
       const targetY = window.scrollY + triggerRect.top - window.innerHeight * 0.3;
 
@@ -219,11 +221,15 @@ const ServicesSection = () => {
 
       const lenis = getLenisInstance();
       if (lenis) {
-        lenis.scrollTo(clampedY, { duration: 1.2 });
+        lenis.scrollTo(clampedY, {
+          duration: 1.2,
+          onComplete: () => ScrollTrigger.refresh(),
+        });
       } else {
         window.scrollTo({ top: clampedY, behavior: 'smooth' });
+        setTimeout(() => ScrollTrigger.refresh(), 1300);
       }
-    }, 150);
+    }, 450);
   }, []);
 
   // Listen for external "open this service" events from Header dropdown
@@ -293,6 +299,9 @@ const ServicesSection = () => {
             if (value) {
               requestAnimationFrame(() => animateImageIn(value));
             }
+            // Refresh ScrollTrigger after accordion animation completes
+            // to recalculate positions for sections below
+            setTimeout(() => ScrollTrigger.refresh(), 400);
           }}
         >
           {SERVICES.map((service) => (

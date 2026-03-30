@@ -26,8 +26,6 @@ const HeroCinematic = () => {
   const overlayH2Ref = useRef<HTMLSpanElement>(null);
   const overlaySubRef = useRef<HTMLParagraphElement>(null);
   const overlayAccentRef = useRef<HTMLDivElement>(null);
-  const scrollHintRef = useRef<HTMLDivElement>(null);
-  const scrollLineRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const overlay = overlayRef.current;
@@ -39,20 +37,32 @@ const HeroCinematic = () => {
     const h2 = overlayH2Ref.current;
     const sub = overlaySubRef.current;
     const accent = overlayAccentRef.current;
-    const hint = scrollHintRef.current;
-    const sLine = scrollLineRef.current;
 
     if (
-      !overlay || !overlayBg || !streak || !logoImg || !shimmer ||
-      !h1 || !h2 || !sub || !accent || !hint || !sLine
-    ) return;
+      !overlay ||
+      !overlayBg ||
+      !streak ||
+      !logoImg ||
+      !shimmer ||
+      !h1 ||
+      !h2 ||
+      !sub ||
+      !accent
+    )
+      return;
 
-    const prefersRM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const prefersRM = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
 
     if (prefersRM) {
       overlay.style.display = "none";
       return;
     }
+
+    // Hide header during intro
+    const header = document.querySelector('header');
+    if (header) gsap.set(header, { opacity: 0 });
 
     // Lock scroll
     document.body.style.overflow = "hidden";
@@ -60,105 +70,136 @@ const HeroCinematic = () => {
     window.scrollTo(0, 0);
     const lockCheck = setInterval(() => {
       const l = getLenisInstance();
-      if (l) { l.stop(); clearInterval(lockCheck); }
+      if (l) {
+        l.stop();
+        clearInterval(lockCheck);
+      }
     }, 30);
 
     // Initial states
     gsap.set([h1, h2], { yPercent: 110 });
     gsap.set(accent, { scaleX: 0 });
-    gsap.set(sLine, { scaleY: 0 });
 
     // === MASTER TIMELINE ===
     const tl = gsap.timeline();
 
     // --- Entrance (0 → 3s) ---
 
-    tl.fromTo(streak,
+    tl.fromTo(
+      streak,
       { xPercent: -120, opacity: 0 },
-      { xPercent: 120, opacity: 0.9, duration: 0.9, ease: "power2.inOut" }, 0.3);
+      { xPercent: 120, opacity: 0.9, duration: 0.9, ease: "power2.inOut" },
+      0.3,
+    );
     tl.to(streak, { opacity: 0, duration: 0.3, ease: "power1.in" }, 0.95);
 
-    tl.fromTo(logoImg,
+    tl.fromTo(
+      logoImg,
       { opacity: 0, scale: 0.92 },
-      { opacity: 1, scale: 1, duration: 0.9, ease: "power2.out" }, 0.55);
+      { opacity: 1, scale: 1, duration: 0.9, ease: "power2.out" },
+      0.55,
+    );
 
-    tl.fromTo(shimmer,
+    tl.fromTo(
+      shimmer,
       { xPercent: -120 },
-      { xPercent: 200, duration: 1.8, ease: "power1.inOut" }, 1.4);
+      { xPercent: 200, duration: 1.8, ease: "power1.inOut" },
+      1.4,
+    );
 
-    tl.fromTo(accent,
+    tl.fromTo(
+      accent,
       { scaleX: 0 },
-      { scaleX: 1, duration: 0.8, ease: "power3.out" }, 1.3);
+      { scaleX: 1, duration: 0.8, ease: "power3.out" },
+      1.3,
+    );
 
-    tl.fromTo(h1,
+    tl.fromTo(
+      h1,
       { yPercent: 110 },
-      { yPercent: 0, duration: 0.7, ease: "power3.out" }, 1.5);
+      { yPercent: 0, duration: 0.7, ease: "power3.out" },
+      1.5,
+    );
 
-    tl.fromTo(h2,
+    tl.fromTo(
+      h2,
       { yPercent: 110 },
-      { yPercent: 0, duration: 0.7, ease: "power3.out" }, 1.7);
+      { yPercent: 0, duration: 0.7, ease: "power3.out" },
+      1.7,
+    );
 
-    tl.fromTo(sub,
+    tl.fromTo(
+      sub,
       { opacity: 0, y: 10 },
-      { opacity: 0.6, y: 0, duration: 0.8, ease: "power2.out" }, 2.0);
+      { opacity: 0.6, y: 0, duration: 0.8, ease: "power2.out" },
+      2.0,
+    );
 
-    tl.fromTo(hint,
-      { opacity: 0 },
-      { opacity: 0.7, duration: 0.6, ease: "power2.out" }, 2.3);
-
-    tl.fromTo(sLine,
-      { scaleY: 0 },
-      { scaleY: 1, duration: 0.5, ease: "power2.out" }, 2.5);
-
-    // --- Hold with pulse (3 → 4s) ---
-
-    tl.to(hint, {
-      opacity: 0.3, duration: 0.8, yoyo: true, repeat: 1, ease: "sine.inOut",
-    }, 3.0);
+    // --- Hold (3 → 4s) ---
 
     // --- Dissolve content (4 → 5s, BG stays dark) ---
 
-    tl.to(hint, { opacity: 0, duration: 0.3, ease: "power1.in" }, 4.0);
     tl.to(sub, { opacity: 0, y: -15, duration: 0.4, ease: "power2.in" }, 4.05);
-    tl.to(accent, { scaleX: 0, opacity: 0, duration: 0.4, ease: "power2.in" }, 4.1);
+    tl.to(
+      accent,
+      { scaleX: 0, opacity: 0, duration: 0.4, ease: "power2.in" },
+      4.1,
+    );
     tl.to(h2, { y: -40, opacity: 0, duration: 0.5, ease: "power2.in" }, 4.15);
     tl.to(h1, { y: -50, opacity: 0, duration: 0.6, ease: "power2.in" }, 4.2);
-    tl.to(logoImg, { scale: 0.8, opacity: 0, duration: 0.7, ease: "power2.inOut" }, 4.2);
+    tl.to(
+      logoImg,
+      { scale: 0.8, opacity: 0, duration: 0.7, ease: "power2.inOut" },
+      4.2,
+    );
 
     // --- Jump to HeroSection while dark (5s) ---
 
-    tl.call(() => {
-      const currentLenis = getLenisInstance();
-      document.body.style.overflow = "";
-      document.documentElement.style.overflow = "";
+    tl.call(
+      () => {
+        const currentLenis = getLenisInstance();
+        document.body.style.overflow = "";
+        document.documentElement.style.overflow = "";
 
-      // Jump to the very start of HeroSection (iris is closed = dark, seamless)
-      const heroEl = document.getElementById("hero");
-      const heroSectionStart = heroEl
-        ? heroEl.offsetTop + heroEl.offsetHeight
-        : 0;
+        // Jump to the very start of HeroSection (iris is closed = dark, seamless)
+        const heroEl = document.getElementById("hero");
+        const heroSectionStart = heroEl
+          ? heroEl.offsetTop + heroEl.offsetHeight
+          : 0;
 
-      window.scrollTo(0, heroSectionStart);
-      currentLenis?.scrollTo(heroSectionStart, { immediate: true });
+        window.scrollTo(0, heroSectionStart);
+        currentLenis?.scrollTo(heroSectionStart, { immediate: true });
 
-      ScrollTrigger.refresh();
-      currentLenis?.start();
+        ScrollTrigger.refresh();
+        currentLenis?.start();
 
-      // Instantly hide overlay — both backgrounds are dark, seamless
-      overlay.style.display = "none";
+        // Instantly hide overlay — both backgrounds are dark, seamless
+        overlay.style.display = "none";
 
-      // Now smoothly scroll through the iris opening + title card reveal.
-      // HeroSection pin range = 500% (desktop) or 400% (mobile) of viewport.
-      // Iris fully opens at ~15% progress. Target = start + (range * 0.15).
-      const isDesktop = window.innerWidth >= 1024;
-      const pinRange = window.innerHeight * (isDesktop ? 5 : 4);
-      const irisEnd = heroSectionStart + pinRange * 0.15;
+        // Fade in the header smoothly
+        const header = document.querySelector('header');
+        if (header) {
+          gsap.fromTo(header,
+            { opacity: 0, y: -20 },
+            { opacity: 1, y: 0, duration: 1.0, ease: 'power2.out', delay: 0.5 }
+          );
+        }
 
-      // Small delay to let ScrollTrigger settle, then smooth scroll
-      requestAnimationFrame(() => {
-        currentLenis?.scrollTo(irisEnd, { duration: 2.0 });
-      });
-    }, [], 5.0);
+        // Now smoothly scroll through the iris opening + title card reveal.
+        // HeroSection pin range = 500% (desktop) or 400% (mobile) of viewport.
+        // Iris fully opens at ~15% progress. Target = start + (range * 0.15).
+        const isDesktop = window.innerWidth >= 1024;
+        const pinRange = window.innerHeight * (isDesktop ? 5 : 4);
+        const irisEnd = heroSectionStart + pinRange * 0.15;
+
+        // Small delay to let ScrollTrigger settle, then smooth scroll
+        requestAnimationFrame(() => {
+          currentLenis?.scrollTo(irisEnd, { duration: 2.0 });
+        });
+      },
+      [],
+      5.0,
+    );
 
     return () => {
       clearInterval(lockCheck);
@@ -191,18 +232,32 @@ const HeroCinematic = () => {
           }}
         />
         <div className="relative z-10 h-full flex flex-col items-center justify-center px-4">
-          <img src={logo} alt="AK Anleggstjenester" className="h-16 md:h-24 lg:h-32 w-auto mb-6 lg:mb-8" />
+          <img
+            src={logo}
+            alt="AK Anleggstjenester"
+            className="h-16 md:h-24 lg:h-32 w-auto mb-6 lg:mb-8"
+          />
           <div className="w-12 lg:w-16 h-px bg-accent mb-6 lg:mb-8 origin-center" />
           <div className="text-center mb-5 lg:mb-6">
             <div className="overflow-hidden">
-              <span className="block font-display font-extrabold uppercase text-foreground leading-[0.92]"
-                style={{ fontSize: "clamp(2.8rem, 8vw, 7.5rem)", letterSpacing: "0.04em" }}>
+              <span
+                className="block font-display font-extrabold uppercase text-foreground leading-[1.25]"
+                style={{
+                  fontSize: "clamp(2.8rem, 8vw, 7.5rem)",
+                  letterSpacing: "0.04em",
+                }}
+              >
                 {t("intro.premiumRental")}
               </span>
             </div>
             <div className="overflow-hidden">
-              <span className="block font-display font-extrabold uppercase text-accent leading-[0.92]"
-                style={{ fontSize: "clamp(2.8rem, 8vw, 7.5rem)", letterSpacing: "0.04em" }}>
+              <span
+                className="block font-display font-extrabold uppercase text-accent leading-[1.25]"
+                style={{
+                  fontSize: "clamp(2.8rem, 8vw, 7.5rem)",
+                  letterSpacing: "0.04em",
+                }}
+              >
                 {t("intro.fleet")}
               </span>
             </div>
@@ -211,12 +266,16 @@ const HeroCinematic = () => {
             {t("intro.subtitle")}
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <button onClick={() => scrollToTarget("services")}
-              className="font-display text-sm font-bold tracking-wide px-8 py-3.5 bg-accent text-accent-foreground hover:bg-accent/90 transition-colors duration-300 cursor-pointer">
+            <button
+              onClick={() => scrollToTarget("services")}
+              className="font-display text-sm font-bold tracking-wide px-8 py-3.5 bg-accent text-accent-foreground hover:bg-accent/90 transition-colors duration-300 cursor-pointer"
+            >
               {t("hero.exploreFleet")}
             </button>
-            <button onClick={() => scrollToTarget("contact")}
-              className="font-display text-sm font-bold tracking-wide px-8 py-3.5 bg-white/20 backdrop-blur-sm text-white border border-white/30 rounded-lg hover:bg-white/30 transition-all duration-300 cursor-pointer">
+            <button
+              onClick={() => scrollToTarget("contact")}
+              className="font-display text-sm font-bold tracking-wide px-8 py-3.5 bg-white/20 backdrop-blur-sm text-white border border-white/30 rounded-lg hover:bg-white/30 transition-all duration-300 cursor-pointer"
+            >
               {t("hero.contactUs")}
             </button>
           </div>
@@ -236,8 +295,10 @@ const HeroCinematic = () => {
           className="absolute top-1/2 -translate-y-1/2 left-0 w-full pointer-events-none z-10"
           style={{
             height: "2px",
-            background: "linear-gradient(90deg, transparent 10%, hsl(200 30% 55% / 0.5) 35%, hsl(0 0% 100% / 0.9) 50%, hsl(200 30% 55% / 0.5) 65%, transparent 90%)",
-            boxShadow: "0 0 40px 12px hsl(200 25% 50% / 0.2), 0 0 100px 40px hsl(200 25% 50% / 0.08)",
+            background:
+              "linear-gradient(90deg, transparent 10%, hsl(200 30% 55% / 0.5) 35%, hsl(0 0% 100% / 0.9) 50%, hsl(200 30% 55% / 0.5) 65%, transparent 90%)",
+            boxShadow:
+              "0 0 40px 12px hsl(200 25% 50% / 0.2), 0 0 100px 40px hsl(200 25% 50% / 0.08)",
             opacity: 0,
           }}
         />
@@ -255,44 +316,54 @@ const HeroCinematic = () => {
               ref={shimmerRef}
               className="absolute inset-0 pointer-events-none"
               style={{
-                background: "linear-gradient(110deg, transparent 25%, hsl(0 0% 100% / 0.12) 40%, hsl(0 0% 100% / 0.22) 50%, hsl(0 0% 100% / 0.12) 60%, transparent 75%)",
+                background:
+                  "linear-gradient(110deg, transparent 25%, hsl(0 0% 100% / 0.12) 40%, hsl(0 0% 100% / 0.22) 50%, hsl(0 0% 100% / 0.12) 60%, transparent 75%)",
                 transform: "translateX(-120%)",
               }}
             />
           </div>
 
-          <div ref={overlayAccentRef} className="w-12 lg:w-16 h-px bg-accent mb-6 lg:mb-8 origin-center" />
+          <div
+            ref={overlayAccentRef}
+            className="w-12 lg:w-16 h-px bg-accent mb-6 lg:mb-8 origin-center"
+          />
 
           <div className="text-center mb-5 lg:mb-6">
             <div className="overflow-hidden">
-              <span ref={overlayH1Ref}
-                className="block font-display font-extrabold uppercase text-foreground leading-[0.92] will-change-transform"
-                style={{ fontSize: "clamp(2.8rem, 8vw, 7.5rem)", letterSpacing: "0.04em" }}>
+              <span
+                ref={overlayH1Ref}
+                className="block font-display font-extrabold uppercase text-foreground leading-[1.25] will-change-transform"
+                style={{
+                  fontSize: "clamp(2.8rem, 8vw, 7.5rem)",
+                  letterSpacing: "0.04em",
+                }}
+              >
                 {t("intro.premiumRental")}
               </span>
             </div>
             <div className="overflow-hidden">
-              <span ref={overlayH2Ref}
-                className="block font-display font-extrabold uppercase text-accent leading-[0.92] will-change-transform"
-                style={{ fontSize: "clamp(2.8rem, 8vw, 7.5rem)", letterSpacing: "0.04em" }}>
+              <span
+                ref={overlayH2Ref}
+                className="block font-display font-extrabold uppercase text-accent leading-[1.25] will-change-transform"
+                style={{
+                  fontSize: "clamp(2.8rem, 8vw, 7.5rem)",
+                  letterSpacing: "0.04em",
+                }}
+              >
                 {t("intro.fleet")}
               </span>
             </div>
           </div>
 
-          <p ref={overlaySubRef}
+          <p
+            ref={overlaySubRef}
             className="font-body text-sm md:text-base lg:text-lg text-white/90 tracking-wide text-center"
-            style={{ opacity: 0 }}>
+            style={{ opacity: 0 }}
+          >
             {t("intro.subtitle")}
           </p>
         </div>
 
-        <div ref={scrollHintRef}
-          className="absolute z-10 bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-muted-foreground"
-          style={{ opacity: 0 }}>
-          <span className="font-body text-sm font-medium tracking-wide text-white/80">{t("intro.scroll")}</span>
-          <div ref={scrollLineRef} className="w-px h-8 bg-gradient-to-b from-muted-foreground to-transparent origin-top" />
-        </div>
       </div>
     </>
   );

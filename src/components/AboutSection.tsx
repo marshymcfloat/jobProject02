@@ -513,7 +513,7 @@ const AboutSection = () => {
          * ═══════════════════════════ */}
         <div
           data-frame
-          className="w-full md:w-screen flex-shrink-0 min-h-svh flex relative py-20 md:py-0"
+          className="w-full md:w-screen flex-shrink-0 min-h-svh flex relative py-14 md:py-0"
         >
           {/* Background image with parallax */}
           <div className="absolute inset-0 overflow-hidden">
@@ -547,26 +547,26 @@ const AboutSection = () => {
 
           <div className="relative z-10 flex items-center max-w-site mx-auto section-padding w-full">
             <div className="max-w-2xl">
-              <div data-reveal-eyebrow className="flex items-center gap-3 mb-8">
-                <span data-eyebrow-line className="block w-10 h-px bg-accent origin-left" />
-                <span className="font-display text-sm font-semibold tracking-wide text-white/90">
+              <div data-reveal-eyebrow className="flex items-center gap-3 mb-4 md:mb-8">
+                <span data-eyebrow-line className="block w-8 md:w-10 h-px bg-accent origin-left" />
+                <span className="font-display text-[10px] md:text-sm font-semibold tracking-wide text-white/90">
                   {t('about.frame1.eyebrow')}
                 </span>
               </div>
 
               <span
                 data-reveal-established
-                className="font-display text-sm font-medium tracking-wide text-white/80 block mb-3"
+                className="font-display text-[10px] md:text-sm font-medium tracking-wide text-white/80 block mb-2 md:mb-3"
               >
                 {t('about.frame1.established')}
               </span>
 
-              <div className="overflow-hidden mb-2">
+              <div className="overflow-hidden mb-1 md:mb-2">
                 <span
                   data-counter
                   data-reveal-year
                   className="font-display font-extrabold text-accent block leading-none"
-                  style={{ fontSize: 'clamp(5rem, 14vw, 12rem)', letterSpacing: '-0.02em' }}
+                  style={{ fontSize: 'clamp(3.5rem, 14vw, 12rem)', letterSpacing: '-0.02em' }}
                 >
                   2019
                 </span>
@@ -574,18 +574,18 @@ const AboutSection = () => {
 
               <span
                 data-reveal-date
-                className="font-body text-sm font-medium text-white/80 tracking-wide block mb-8"
+                className="font-body text-xs md:text-sm font-medium text-white/80 tracking-wide block mb-4 md:mb-8"
               >
                 {t('about.frame1.date')}
               </span>
 
-              <div data-line-draw className="w-20 h-px bg-accent/50 mb-8 origin-left" />
+              <div data-line-draw className="w-14 md:w-20 h-px bg-accent/50 mb-4 md:mb-8 origin-left" />
 
-              <p data-reveal className="font-body text-lg lg:text-xl text-white/80 leading-relaxed mb-4 max-w-lg">
+              <p data-reveal className="font-body text-sm md:text-lg lg:text-xl text-white/80 leading-relaxed mb-3 md:mb-4 max-w-lg">
                 {t('about.frame1.body')}
               </p>
 
-              <p data-reveal className="font-body text-sm font-medium text-white/80 tracking-normal">
+              <p data-reveal className="font-body text-[11px] md:text-sm font-medium text-white/80 tracking-normal">
                 {t('about.frame1.orgInfo')}
               </p>
             </div>
@@ -597,7 +597,7 @@ const AboutSection = () => {
          * ═══════════════════════════ */}
         <div
           data-frame
-          className="w-full md:w-screen flex-shrink-0 min-h-svh flex relative py-20 md:py-0"
+          className="w-full md:w-screen flex-shrink-0 min-h-svh flex relative py-14 md:py-0"
         >
           {/* Background */}
           <div className="absolute inset-0 overflow-hidden">
@@ -615,50 +615,50 @@ const AboutSection = () => {
           <div className="relative z-10 flex items-center max-w-site mx-auto section-padding w-full">
             <div className="w-full max-w-3xl">
               {/* Eyebrow */}
-              <div data-reveal-eyebrow className="flex items-center gap-3 mb-8">
-                <span data-eyebrow-line className="block w-10 h-px bg-accent origin-left" />
-                <span className="font-display text-sm font-semibold tracking-wide text-white/90">
+              <div data-reveal-eyebrow className="flex items-center gap-3 mb-4 md:mb-8">
+                <span data-eyebrow-line className="block w-8 md:w-10 h-px bg-accent origin-left" />
+                <span className="font-display text-[10px] md:text-sm font-semibold tracking-wide text-white/90">
                   {t('about.frame2.eyebrow')}
                 </span>
               </div>
 
-              {/* Small label */}
+              {/* Small label — hidden on mobile to save space */}
               <span
                 data-reveal-established
-                className="font-display text-sm font-medium tracking-wide text-white/80 block mb-3"
+                className="hidden md:block font-display text-sm font-medium tracking-wide text-white/80 mb-3"
               >
                 {t('about.frame2.smallLabel')}
               </span>
 
               {/* Hero headline */}
-              <div className="overflow-hidden mb-3">
+              <div className="overflow-hidden mb-1 md:mb-3">
                 <h3
                   data-reveal-year
                   className="font-display font-extrabold uppercase text-white leading-[0.92]"
-                  style={{ fontSize: 'clamp(2.8rem, 7vw, 5.5rem)', letterSpacing: '-0.01em' }}
+                  style={{ fontSize: 'clamp(1.8rem, 7vw, 5.5rem)', letterSpacing: '-0.01em' }}
                 >
                   {t('about.frame2.headline1')}
                 </h3>
               </div>
-              <div className="overflow-hidden mb-4">
+              <div className="overflow-hidden mb-2 md:mb-4">
                 <h3
                   data-reveal-year
                   className="font-display font-extrabold uppercase text-accent leading-[0.92]"
-                  style={{ fontSize: 'clamp(2.8rem, 7vw, 5.5rem)', letterSpacing: '-0.01em' }}
+                  style={{ fontSize: 'clamp(1.8rem, 7vw, 5.5rem)', letterSpacing: '-0.01em' }}
                 >
                   {t('about.frame2.headline2')}
                 </h3>
               </div>
 
-              {/* Date-style subtitle */}
+              {/* Subtitle — hidden on mobile */}
               <span
                 data-reveal-date
-                className="font-body text-sm font-medium text-white/80 tracking-wide block mb-10"
+                className="hidden md:block font-body text-sm font-medium text-white/80 tracking-wide mb-10"
               >
                 {t('about.frame2.subtitle')}
               </span>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-5">
+              <div className="grid grid-cols-2 gap-2 md:gap-4 lg:gap-5 mt-4 md:mt-0">
                 {[
                   { num: '01', name: t('about.frame2.svc1Name'), sub: t('about.frame2.svc1Sub') },
                   { num: '02', name: t('about.frame2.svc2Name'), sub: t('about.frame2.svc2Sub') },
@@ -668,15 +668,15 @@ const AboutSection = () => {
                   <div
                     key={svc.num}
                     data-card
-                    className="border border-white/10 p-5 lg:p-6 bg-white/[0.03] backdrop-blur-sm hover:border-accent/40 hover:bg-accent/[0.05] transition-all duration-300 cursor-pointer"
+                    className="border border-white/10 p-3 md:p-5 lg:p-6 bg-white/[0.03] backdrop-blur-sm hover:border-accent/40 hover:bg-accent/[0.05] transition-all duration-300 cursor-pointer"
                   >
-                    <span className="font-display text-sm font-semibold text-white/90 tabular-nums tracking-normal block mb-2">
+                    <span className="font-display text-[10px] md:text-sm font-semibold text-accent tabular-nums tracking-normal block mb-1 md:mb-2">
                       {svc.num}
                     </span>
-                    <span className="font-display font-bold text-white text-sm lg:text-base block mb-1.5 tracking-normal">
+                    <span className="font-display font-bold text-white text-xs md:text-sm lg:text-base block mb-0.5 md:mb-1.5 tracking-normal">
                       {svc.name}
                     </span>
-                    <span className="font-body text-sm font-medium text-white/80 leading-relaxed">
+                    <span className="font-body text-[10px] md:text-sm font-medium text-white/80 leading-relaxed hidden md:block">
                       {svc.sub}
                     </span>
                   </div>
@@ -691,7 +691,7 @@ const AboutSection = () => {
          * ═══════════════════════════ */}
         <div
           data-frame
-          className="w-full md:w-screen flex-shrink-0 min-h-svh flex relative py-20 md:py-0"
+          className="w-full md:w-screen flex-shrink-0 min-h-svh flex relative py-14 md:py-0"
         >
           {/* Background */}
           <div className="absolute inset-0 overflow-hidden">
@@ -710,9 +710,9 @@ const AboutSection = () => {
           <div className="relative z-10 flex items-center max-w-site mx-auto section-padding w-full">
             <div className="max-w-2xl">
               {/* Eyebrow */}
-              <div data-reveal-eyebrow className="flex items-center gap-3 mb-8">
-                <span data-eyebrow-line className="block w-10 h-px bg-accent origin-left" />
-                <span className="font-display text-sm font-semibold tracking-wide text-white/90">
+              <div data-reveal-eyebrow className="flex items-center gap-3 mb-4 md:mb-8">
+                <span data-eyebrow-line className="block w-8 md:w-10 h-px bg-accent origin-left" />
+                <span className="font-display text-[10px] md:text-sm font-semibold tracking-wide text-white/90">
                   {t('about.frame3.eyebrow')}
                 </span>
               </div>
@@ -720,17 +720,17 @@ const AboutSection = () => {
               {/* Small label */}
               <span
                 data-reveal-established
-                className="font-display text-sm font-medium tracking-wide text-white/80 block mb-3"
+                className="font-display text-[10px] md:text-sm font-medium tracking-wide text-white/80 block mb-2 md:mb-3"
               >
                 {t('about.frame3.basedIn')}
               </span>
 
               {/* Hero location name */}
-              <div className="overflow-hidden mb-2">
+              <div className="overflow-hidden mb-1 md:mb-2">
                 <h3
                   data-reveal-year
                   className="font-display font-extrabold uppercase text-white leading-[0.92]"
-                  style={{ fontSize: 'clamp(3.5rem, 9vw, 8rem)', letterSpacing: '-0.02em' }}
+                  style={{ fontSize: 'clamp(2.5rem, 9vw, 8rem)', letterSpacing: '-0.02em' }}
                 >
                   Drangedal
                 </h3>
@@ -739,25 +739,25 @@ const AboutSection = () => {
               {/* Region subtitle */}
               <span
                 data-reveal-date
-                className="font-body text-sm font-medium text-white/80 tracking-wide block mb-8"
+                className="font-body text-xs md:text-sm font-medium text-white/80 tracking-wide block mb-4 md:mb-8"
               >
                 {t('about.frame3.region')}
               </span>
 
-              <div data-line-draw className="w-20 h-px bg-accent/50 mb-8 origin-left" />
+              <div data-line-draw className="w-14 md:w-20 h-px bg-accent/50 mb-4 md:mb-8 origin-left" />
 
-              <p data-reveal className="font-body text-lg lg:text-xl text-white/80 leading-relaxed mb-8 max-w-lg">
+              <p data-reveal className="font-body text-sm md:text-lg lg:text-xl text-white/80 leading-relaxed mb-4 md:mb-8 max-w-lg">
                 {t('about.frame3.body')}
               </p>
 
-              <div data-reveal className="border-l-2 border-accent/40 pl-5 py-2">
-                <span className="font-display text-sm font-semibold tracking-wide text-white/90 block mb-2">
+              <div data-reveal className="border-l-2 border-accent/40 pl-4 md:pl-5 py-2">
+                <span className="font-display text-[10px] md:text-sm font-semibold tracking-wide text-white/90 block mb-1 md:mb-2">
                   {t('about.frame3.addressLabel')}
                 </span>
                 <span
                   data-typewriter
                   data-text="Singusdalsveien 95, 3750 Drangedal, Norway"
-                  className="font-body text-lg text-white/90 block min-h-[1.75rem]"
+                  className="font-body text-sm md:text-lg text-white/90 block min-h-[1.25rem] md:min-h-[1.75rem]"
                 >
                   Singusdalsveien 95, 3750 Drangedal, Norway
                 </span>
@@ -771,7 +771,7 @@ const AboutSection = () => {
          * ═══════════════════════════ */}
         <div
           data-frame
-          className="w-full md:w-screen flex-shrink-0 min-h-svh flex relative py-20 md:py-0"
+          className="w-full md:w-screen flex-shrink-0 min-h-svh flex relative py-14 md:py-0"
         >
           {/* Background */}
           <div className="absolute inset-0 overflow-hidden">
@@ -789,60 +789,60 @@ const AboutSection = () => {
           <div className="relative z-10 flex items-center justify-center max-w-site mx-auto section-padding w-full">
             <div className="text-center max-w-2xl">
               {/* Eyebrow — centered with lines on both sides */}
-              <div data-reveal-eyebrow className="flex items-center justify-center gap-3 mb-8">
-                <span data-eyebrow-line className="block w-10 h-px bg-accent origin-right" />
-                <span className="font-display text-sm font-semibold tracking-wide text-white/90">
+              <div data-reveal-eyebrow className="flex items-center justify-center gap-3 mb-4 md:mb-8">
+                <span data-eyebrow-line className="block w-8 md:w-10 h-px bg-accent origin-right" />
+                <span className="font-display text-[10px] md:text-sm font-semibold tracking-wide text-white/90">
                   {t('about.frame4.eyebrow')}
                 </span>
-                <span data-eyebrow-line className="block w-10 h-px bg-accent origin-left" />
+                <span data-eyebrow-line className="block w-8 md:w-10 h-px bg-accent origin-left" />
               </div>
 
               {/* Small label */}
               <span
                 data-reveal-established
-                className="font-display text-sm font-medium tracking-wide text-white/80 block mb-3"
+                className="font-display text-[10px] md:text-sm font-medium tracking-wide text-white/80 block mb-2 md:mb-3"
               >
                 {t('about.frame4.readyTo')}
               </span>
 
               {/* Hero headline */}
-              <div className="overflow-hidden mb-3">
+              <div className="overflow-hidden mb-1 md:mb-3">
                 <h3
                   data-reveal-year
                   className="font-display font-extrabold uppercase text-white leading-[0.92]"
-                  style={{ fontSize: 'clamp(3rem, 8vw, 7rem)', letterSpacing: '-0.02em' }}
+                  style={{ fontSize: 'clamp(2.2rem, 8vw, 7rem)', letterSpacing: '-0.02em' }}
                 >
                   {t('about.frame4.work')}
                 </h3>
               </div>
-              <div className="overflow-hidden mb-4">
+              <div className="overflow-hidden mb-3 md:mb-4">
                 <h3
                   data-reveal-year
                   className="font-display font-extrabold uppercase text-accent leading-[0.92]"
-                  style={{ fontSize: 'clamp(3rem, 8vw, 7rem)', letterSpacing: '-0.02em' }}
+                  style={{ fontSize: 'clamp(2.2rem, 8vw, 7rem)', letterSpacing: '-0.02em' }}
                 >
                   {t('about.frame4.together')}
                 </h3>
               </div>
 
-              {/* Phone number — the star */}
+              {/* Phone number */}
               <a
                 data-reveal-date
                 href="tel:+4791248032"
-                className="font-display font-bold text-white/90 hover:text-accent transition-colors duration-300 block mb-3"
-                style={{ fontSize: 'clamp(1.6rem, 4vw, 3rem)' }}
+                className="font-display font-bold text-white/90 hover:text-accent transition-colors duration-300 block mb-2 md:mb-3"
+                style={{ fontSize: 'clamp(1.3rem, 4vw, 3rem)' }}
               >
                 +47 912 48 032
               </a>
 
-              <p data-reveal className="font-body text-sm font-medium text-white/80 tracking-normal mb-10">
+              <p data-reveal className="font-body text-[11px] md:text-sm font-medium text-white/80 tracking-normal mb-6 md:mb-10">
                 {t('about.frame4.orgInfo')}
               </p>
 
               <div data-reveal>
                 <button
                   onClick={() => scrollToTarget('contact')}
-                  className="font-display text-sm font-bold tracking-wide px-10 py-4 bg-accent text-white hover:bg-accent/90 transition-colors duration-300 cursor-pointer"
+                  className="font-display text-xs md:text-sm font-bold tracking-wide px-8 md:px-10 py-3 md:py-4 bg-accent text-white hover:bg-accent/90 transition-colors duration-300 cursor-pointer"
                 >
                   {t('about.frame4.contactUs')}
                 </button>

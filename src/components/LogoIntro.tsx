@@ -218,7 +218,7 @@ const LogoIntro = () => {
           <div className="overflow-hidden">
             <span
               ref={headline1Ref}
-              className="block font-display font-extrabold uppercase text-foreground leading-[0.92] will-change-transform"
+              className="block font-display font-extrabold uppercase text-foreground leading-[1.25] will-change-transform"
               style={{
                 fontSize: "clamp(2.8rem, 8vw, 7.5rem)",
                 letterSpacing: "0.04em",
@@ -230,7 +230,7 @@ const LogoIntro = () => {
           <div className="overflow-hidden">
             <span
               ref={headline2Ref}
-              className="block font-display font-extrabold uppercase text-accent leading-[0.92] will-change-transform"
+              className="block font-display font-extrabold uppercase text-accent leading-[1.25] will-change-transform"
               style={{
                 fontSize: "clamp(2.8rem, 8vw, 7.5rem)",
                 letterSpacing: "0.04em",

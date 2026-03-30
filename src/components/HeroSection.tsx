@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
-import { useTranslation } from 'react-i18next';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { featuredCars, type Car } from '@/data/cars';
-import { scrollToTarget } from '@/hooks/use-lock-scroll';
+import { useEffect, useRef, useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { featuredCars, type Car } from "@/data/cars";
+import { scrollToTarget } from "@/hooks/use-lock-scroll";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -23,7 +23,7 @@ const HeroSection = () => {
 
   const galleryRef = useRef<number[]>(featuredCars.map(() => 0));
   const [galleryIndices, setGalleryIndices] = useState<number[]>(
-    featuredCars.map(() => 0)
+    featuredCars.map(() => 0),
   );
 
   const touchX = useRef(0);
@@ -42,8 +42,13 @@ const HeroSection = () => {
 
     gsap
       .timeline()
-      .to(fromEl, { opacity: 0, duration: 0.4, ease: 'power2.inOut' }, 0)
-      .fromTo(toEl, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'power2.inOut' }, 0.1);
+      .to(fromEl, { opacity: 0, duration: 0.4, ease: "power2.inOut" }, 0)
+      .fromTo(
+        toEl,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.4, ease: "power2.inOut" },
+        0.1,
+      );
 
     galleryRef.current[carIdx] = imgIdx;
     setGalleryIndices([...galleryRef.current]);
@@ -52,13 +57,13 @@ const HeroSection = () => {
   const goNext = useCallback(
     (carIdx: number, total: number) =>
       goToImage(carIdx, (galleryRef.current[carIdx] + 1) % total),
-    [goToImage]
+    [goToImage],
   );
 
   const goPrev = useCallback(
     (carIdx: number, total: number) =>
       goToImage(carIdx, (galleryRef.current[carIdx] - 1 + total) % total),
-    [goToImage]
+    [goToImage],
   );
 
   /* ── Keyboard ── */
@@ -69,11 +74,11 @@ const HeroSection = () => {
       if (idx < 0) return;
       const car = featuredCars[idx];
       if (!car) return;
-      if (e.key === 'ArrowRight') goNext(idx, car.images.length);
-      if (e.key === 'ArrowLeft') goPrev(idx, car.images.length);
+      if (e.key === "ArrowRight") goNext(idx, car.images.length);
+      if (e.key === "ArrowLeft") goPrev(idx, car.images.length);
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [goNext, goPrev]);
 
   /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -92,26 +97,43 @@ const HeroSection = () => {
 
     /* ── DOM query helpers ── */
     const q = (carIdx: number, anim: string) =>
-      section.querySelector(`[data-car="${carIdx}"][data-anim="${anim}"]`) as HTMLElement | null;
+      section.querySelector(
+        `[data-car="${carIdx}"][data-anim="${anim}"]`,
+      ) as HTMLElement | null;
 
     /* Title card elements */
-    const titleLine1 = section.querySelector('[data-title-line1]') as HTMLElement | null;
-    const titleLine2 = section.querySelector('[data-title-line2]') as HTMLElement | null;
-    const titleAccent = section.querySelector('[data-title-accent]') as HTMLElement | null;
-    const titleSub = section.querySelector('[data-title-sub]') as HTMLElement | null;
-    const titlePanel = section.querySelector('[data-title-panel]') as HTMLElement | null;
+    const titleLine1 = section.querySelector(
+      "[data-title-line1]",
+    ) as HTMLElement | null;
+    const titleLine2 = section.querySelector(
+      "[data-title-line2]",
+    ) as HTMLElement | null;
+    const titleAccent = section.querySelector(
+      "[data-title-accent]",
+    ) as HTMLElement | null;
+    const titleSub = section.querySelector(
+      "[data-title-sub]",
+    ) as HTMLElement | null;
+    const titlePanel = section.querySelector(
+      "[data-title-panel]",
+    ) as HTMLElement | null;
 
     /* Iris wrapper */
-    const iris = section.querySelector('[data-hero-iris]') as HTMLElement | null;
+    const iris = section.querySelector(
+      "[data-hero-iris]",
+    ) as HTMLElement | null;
 
     /* ── Reduced-motion check ── */
-    const prefersRM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const prefersRM = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     if (prefersRM) {
-      if (iris) gsap.set(iris, { clipPath: 'none' });
-      if (titlePanel) gsap.set(titlePanel, { opacity: 0, visibility: 'hidden' });
-      const b0 = q(0, 'brand');
-      if (b0) gsap.set(b0, { opacity: 0.20 });
-      const g0 = q(0, 'glow');
+      if (iris) gsap.set(iris, { clipPath: "none" });
+      if (titlePanel)
+        gsap.set(titlePanel, { opacity: 0, visibility: "hidden" });
+      const b0 = q(0, "brand");
+      if (b0) gsap.set(b0, { opacity: 0.2 });
+      const g0 = q(0, "glow");
       if (g0) gsap.set(g0, { opacity: 0.3 });
       // Don't return — still need to create the ScrollTrigger pin below
     }
@@ -122,43 +144,53 @@ const HeroSection = () => {
     if (prefersRM) {
       // Still need the matchMedia + ScrollTrigger pin — fall through below
     } else {
+      // Iris closed
+      if (iris) gsap.set(iris, { clipPath: "circle(0% at 50% 50%)" });
 
-    // Iris closed
-    if (iris) gsap.set(iris, { clipPath: 'circle(0% at 50% 50%)' });
+      // Title card: hidden, will be revealed by the timeline
+      if (titleLine1) gsap.set(titleLine1, { yPercent: 120 });
+      if (titleLine2) gsap.set(titleLine2, { yPercent: 120 });
+      if (titleAccent) gsap.set(titleAccent, { scaleX: 0 });
+      if (titleSub) gsap.set(titleSub, { opacity: 0, y: 10 });
 
-    // Title card: hidden, will be revealed by the timeline
-    if (titleLine1) gsap.set(titleLine1, { yPercent: 120 });
-    if (titleLine2) gsap.set(titleLine2, { yPercent: 120 });
-    if (titleAccent) gsap.set(titleAccent, { scaleX: 0 });
-    if (titleSub) gsap.set(titleSub, { opacity: 0, y: 10 });
+      // ALL cars: fully hidden initially (title card shows first)
+      for (let i = 0; i < TOTAL_CARS; i++) {
+        const img = q(i, "image");
+        if (img)
+          gsap.set(img, {
+            opacity: 0,
+            scale: 1.12,
+            filter: "blur(10px)",
+            rotationY: 0,
+          });
 
-    // ALL cars: fully hidden initially (title card shows first)
-    for (let i = 0; i < TOTAL_CARS; i++) {
-      const img = q(i, 'image');
-      if (img) gsap.set(img, { opacity: 0, scale: 1.12, filter: 'blur(10px)', rotationY: 0 });
+        const brand = q(i, "brand");
+        if (brand)
+          gsap.set(brand, {
+            opacity: 0,
+            scale: 1.5,
+            filter: "blur(10px)",
+            x: 80,
+          });
 
-      const brand = q(i, 'brand');
-      if (brand) gsap.set(brand, { opacity: 0, scale: 1.5, filter: 'blur(10px)', x: 80 });
+        const infoTop = q(i, "info-top");
+        if (infoTop) {
+          gsap.set(infoTop, { opacity: 1 });
+          gsap.set(Array.from(infoTop.children), { opacity: 0, x: 50 });
+        }
 
-      const infoTop = q(i, 'info-top');
-      if (infoTop) {
-        gsap.set(infoTop, { opacity: 1 });
-        gsap.set(Array.from(infoTop.children), { opacity: 0, x: 50 });
+        const infoBottom = q(i, "info-bottom");
+        if (infoBottom) {
+          gsap.set(infoBottom, { opacity: 1 });
+          gsap.set(Array.from(infoBottom.children), { opacity: 0, y: 30 });
+        }
+
+        const glow = q(i, "glow");
+        if (glow) gsap.set(glow, { opacity: 0 });
+
+        const dots = q(i, "dots");
+        if (dots) gsap.set(dots, { scale: 0, autoAlpha: 0 });
       }
-
-      const infoBottom = q(i, 'info-bottom');
-      if (infoBottom) {
-        gsap.set(infoBottom, { opacity: 1 });
-        gsap.set(Array.from(infoBottom.children), { opacity: 0, y: 30 });
-      }
-
-      const glow = q(i, 'glow');
-      if (glow) gsap.set(glow, { opacity: 0 });
-
-      const dots = q(i, 'dots');
-      if (dots) gsap.set(dots, { scale: 0, autoAlpha: 0 });
-    }
-
     } // end if (!prefersRM) initial states
 
     /* ─────────────────────────────
@@ -168,15 +200,15 @@ const HeroSection = () => {
     const mm = gsap.matchMedia();
 
     mm.add(
-      { isDesktop: '(min-width: 1024px)', isMobile: '(max-width: 1023px)' },
+      { isDesktop: "(min-width: 1024px)", isMobile: "(max-width: 1023px)" },
       (context) => {
         const { isDesktop } = context.conditions!;
 
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: section,
-            start: 'top top',
-            end: isDesktop ? '+=500%' : '+=400%',
+            start: "top top",
+            end: isDesktop ? "+=500%" : "+=400%",
             pin: true,
             scrub: 1,
             onUpdate: (self) => {
@@ -203,17 +235,41 @@ const HeroSection = () => {
 
         // Iris expands
         if (iris)
-          tl.to(iris, { clipPath: 'circle(150% at 50% 50%)', duration: 0.14, ease: 'power2.out' }, 0.02);
+          tl.to(
+            iris,
+            {
+              clipPath: "circle(150% at 50% 50%)",
+              duration: 0.14,
+              ease: "power2.out",
+            },
+            0.02,
+          );
 
         // Title card reveals (masked slide-up, matching LogoIntro style)
         if (titleAccent)
-          tl.to(titleAccent, { scaleX: 1, duration: 0.06, ease: 'power3.out' }, 0.06);
+          tl.to(
+            titleAccent,
+            { scaleX: 1, duration: 0.06, ease: "power3.out" },
+            0.06,
+          );
         if (titleLine1)
-          tl.to(titleLine1, { yPercent: 0, duration: 0.06, ease: 'power3.out' }, 0.07);
+          tl.to(
+            titleLine1,
+            { yPercent: 0, duration: 0.06, ease: "power3.out" },
+            0.07,
+          );
         if (titleLine2)
-          tl.to(titleLine2, { yPercent: 0, duration: 0.06, ease: 'power3.out' }, 0.09);
+          tl.to(
+            titleLine2,
+            { yPercent: 0, duration: 0.06, ease: "power3.out" },
+            0.09,
+          );
         if (titleSub)
-          tl.to(titleSub, { opacity: 0.6, y: 0, duration: 0.05, ease: 'power2.out' }, 0.11);
+          tl.to(
+            titleSub,
+            { opacity: 0.6, y: 0, duration: 0.05, ease: "power2.out" },
+            0.11,
+          );
 
         /* ═══════════════════════════════════════════════
          * PHASE 2 — Title card exits → Car 1 enters
@@ -222,15 +278,30 @@ const HeroSection = () => {
 
         // Title card exit (slides up + fades — parallax tear)
         if (titleLine1)
-          tl.to(titleLine1, { yPercent: -120, duration: 0.06, ease: 'power2.in' }, 0.20);
+          tl.to(
+            titleLine1,
+            { yPercent: -120, duration: 0.06, ease: "power2.in" },
+            0.2,
+          );
         if (titleLine2)
-          tl.to(titleLine2, { yPercent: -120, duration: 0.06, ease: 'power2.in' }, 0.21);
+          tl.to(
+            titleLine2,
+            { yPercent: -120, duration: 0.06, ease: "power2.in" },
+            0.21,
+          );
         if (titleAccent)
-          tl.to(titleAccent, { scaleX: 0, opacity: 0, duration: 0.04, ease: 'power2.in' }, 0.20);
+          tl.to(
+            titleAccent,
+            { scaleX: 0, opacity: 0, duration: 0.04, ease: "power2.in" },
+            0.2,
+          );
         if (titleSub)
-          tl.to(titleSub, { opacity: 0, y: -15, duration: 0.04, ease: 'power2.in' }, 0.20);
-        if (titlePanel)
-          tl.set(titlePanel, { visibility: 'hidden' }, 0.28);
+          tl.to(
+            titleSub,
+            { opacity: 0, y: -15, duration: 0.04, ease: "power2.in" },
+            0.2,
+          );
+        if (titlePanel) tl.set(titlePanel, { visibility: "hidden" }, 0.28);
 
         // Car 1 enters (same pattern as buildCarTransition's enter)
         buildCarEnter(tl, q, 0, 0.24, isDesktop);
@@ -248,7 +319,7 @@ const HeroSection = () => {
         /* Phase 5 (0.74 → 1.0) — Car 3 holds, then unpins */
 
         return () => {};
-      }
+      },
     );
 
     return () => mm.revert();
@@ -270,7 +341,7 @@ const HeroSection = () => {
         <div
           data-hero-iris
           className="absolute inset-0"
-          style={{ clipPath: 'circle(0% at 50% 50%)' }}
+          style={{ clipPath: "circle(0% at 50% 50%)" }}
         >
           {/* ── Title card (chapter intro) ── */}
           <div
@@ -287,10 +358,10 @@ const HeroSection = () => {
               <div className="overflow-hidden">
                 <span
                   data-title-line1
-                  className="block font-display font-extrabold uppercase text-foreground leading-[0.92]"
+                  className="block font-display font-extrabold uppercase text-foreground leading-[1.25]"
                   style={{
-                    fontSize: 'clamp(2.4rem, 7vw, 6.5rem)',
-                    letterSpacing: '0.04em',
+                    fontSize: "clamp(2.4rem, 7vw, 6.5rem)",
+                    letterSpacing: "0.04em",
                   }}
                 >
                   {t("hero.titleCard.exploreOur")}
@@ -300,10 +371,10 @@ const HeroSection = () => {
               <div className="overflow-hidden">
                 <span
                   data-title-line2
-                  className="block font-display font-extrabold uppercase text-accent leading-[0.92]"
+                  className="block font-display font-extrabold uppercase text-accent leading-[1.25]"
                   style={{
-                    fontSize: 'clamp(2.4rem, 7vw, 6.5rem)',
-                    letterSpacing: '0.04em',
+                    fontSize: "clamp(2.4rem, 7vw, 6.5rem)",
+                    letterSpacing: "0.04em",
                   }}
                 >
                   {t("hero.titleCard.fleet")}
@@ -328,7 +399,9 @@ const HeroSection = () => {
               carIdx={carIdx}
               isActive={activeCar === carIdx}
               galleryIndex={galleryIndices[carIdx]}
-              imgContainerRef={(el) => { imgContainerRefs.current[carIdx] = el; }}
+              imgContainerRef={(el) => {
+                imgContainerRefs.current[carIdx] = el;
+              }}
               onGoToImage={goToImage}
               onGoNext={goNext}
               onGoPrev={goPrev}
@@ -343,15 +416,17 @@ const HeroSection = () => {
               <div key={car.id} className="flex flex-col items-center gap-1.5">
                 <div
                   className={`w-0.5 transition-all duration-500 ${
-                    i === activeCar ? 'h-8 bg-accent' : 'h-4 bg-muted-foreground/30'
+                    i === activeCar
+                      ? "h-8 bg-accent"
+                      : "h-4 bg-muted-foreground/30"
                   }`}
                 />
                 <span
                   className={`font-display text-sm font-medium tracking-wide transition-colors duration-300 ${
-                    i === activeCar ? 'text-white/90' : 'text-white/80'
+                    i === activeCar ? "text-white/90" : "text-white/80"
                   }`}
                 >
-                  {String(i + 1).padStart(2, '0')}
+                  {String(i + 1).padStart(2, "0")}
                 </span>
               </div>
             ))}
@@ -375,51 +450,91 @@ function buildCarEnter(
   enterAt: number,
   isDesktop: boolean,
 ) {
-  const tGlow = q(carIdx, 'glow');
+  const tGlow = q(carIdx, "glow");
   if (tGlow)
-    tl.to(tGlow, { opacity: 0.3, duration: 0.10, ease: 'none' }, enterAt);
+    tl.to(tGlow, { opacity: 0.3, duration: 0.1, ease: "none" }, enterAt);
 
-  const tBrand = q(carIdx, 'brand');
+  const tBrand = q(carIdx, "brand");
   if (tBrand) {
-    tl.to(tBrand, {
-      scale: 1, filter: 'blur(0px)', opacity: 0.22, x: 0,
-      duration: 0.12, ease: 'power3.out',
-    }, enterAt + 0.01);
-    tl.to(tBrand, { opacity: 0.13, duration: 0.05, ease: 'none' }, enterAt + 0.14);
+    tl.to(
+      tBrand,
+      {
+        scale: 1,
+        filter: "blur(0px)",
+        opacity: 0.22,
+        x: 0,
+        duration: 0.12,
+        ease: "power3.out",
+      },
+      enterAt + 0.01,
+    );
+    tl.to(
+      tBrand,
+      { opacity: 0.13, duration: 0.05, ease: "none" },
+      enterAt + 0.14,
+    );
   }
 
-  const tImg = q(carIdx, 'image');
+  const tImg = q(carIdx, "image");
   if (tImg) {
-    tl.to(tImg, {
-      scale: 1, filter: 'blur(0px)', opacity: 1, rotationY: 0,
-      duration: 0.12, ease: 'power2.out',
-    }, enterAt + 0.02);
+    tl.to(
+      tImg,
+      {
+        scale: 1,
+        filter: "blur(0px)",
+        opacity: 1,
+        rotationY: 0,
+        duration: 0.12,
+        ease: "power2.out",
+      },
+      enterAt + 0.02,
+    );
   }
 
-  const tInfoTop = q(carIdx, 'info-top');
+  const tInfoTop = q(carIdx, "info-top");
   if (tInfoTop) {
     const children = Array.from(tInfoTop.children) as HTMLElement[];
-    tl.to(children, {
-      x: 0, opacity: 1,
-      duration: 0.08, stagger: 0.016, ease: 'power3.out',
-    }, enterAt + 0.05);
+    tl.to(
+      children,
+      {
+        x: 0,
+        opacity: 1,
+        duration: 0.08,
+        stagger: 0.016,
+        ease: "power3.out",
+      },
+      enterAt + 0.05,
+    );
   }
 
-  const tInfoBottom = q(carIdx, 'info-bottom');
+  const tInfoBottom = q(carIdx, "info-bottom");
   if (tInfoBottom) {
     const children = Array.from(tInfoBottom.children) as HTMLElement[];
-    tl.to(children, {
-      y: 0, opacity: 1,
-      duration: 0.07, stagger: 0.020, ease: 'power3.out',
-    }, enterAt + 0.08);
+    tl.to(
+      children,
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.07,
+        stagger: 0.02,
+        ease: "power3.out",
+      },
+      enterAt + 0.08,
+    );
   }
 
-  const tDots = q(carIdx, 'dots');
+  const tDots = q(carIdx, "dots");
   if (tDots) {
-    tl.to(tDots, {
-      autoAlpha: 1, scale: 1,
-      duration: 0.04, ease: 'back.out(2.5)',
-    }, enterAt + 0.06);
+    tl.to(
+      tDots,
+      {
+        autoAlpha: 1,
+        scale: 1,
+        duration: 0.04,
+        ease: "back.out(2.5)",
+      },
+      enterAt + 0.06,
+    );
   }
 }
 
@@ -440,94 +555,163 @@ function buildCarTransition(
 
   /* ────── EXIT current car ────── */
 
-  const fBrand = q(fromIdx, 'brand');
+  const fBrand = q(fromIdx, "brand");
   if (fBrand) {
-    tl.to(fBrand, {
-      scale: 1.4, filter: 'blur(8px)',
-      x: () => -(isDesktop ? window.innerWidth * 0.15 : window.innerWidth * 0.1),
-      opacity: 0, duration: 0.09, ease: 'power2.in',
-    }, exitAt);
+    tl.to(
+      fBrand,
+      {
+        scale: 1.4,
+        filter: "blur(8px)",
+        x: () =>
+          -(isDesktop ? window.innerWidth * 0.15 : window.innerWidth * 0.1),
+        opacity: 0,
+        duration: 0.09,
+        ease: "power2.in",
+      },
+      exitAt,
+    );
   }
 
-  const fImg = q(fromIdx, 'image');
+  const fImg = q(fromIdx, "image");
   if (fImg) {
-    tl.to(fImg, {
-      rotationY: isDesktop ? 3 : 0, scale: 0.94,
-      filter: 'blur(6px)', opacity: 0,
-      duration: 0.10, ease: 'power2.in',
-    }, exitAt + 0.005);
+    tl.to(
+      fImg,
+      {
+        rotationY: isDesktop ? 3 : 0,
+        scale: 0.94,
+        filter: "blur(6px)",
+        opacity: 0,
+        duration: 0.1,
+        ease: "power2.in",
+      },
+      exitAt + 0.005,
+    );
   }
 
-  const fInfoTop = q(fromIdx, 'info-top');
+  const fInfoTop = q(fromIdx, "info-top");
   if (fInfoTop) {
-    tl.to(fInfoTop, {
-      y: -60, opacity: 0, duration: 0.08, ease: 'power2.in',
-    }, exitAt + 0.01);
+    tl.to(
+      fInfoTop,
+      {
+        y: -60,
+        opacity: 0,
+        duration: 0.08,
+        ease: "power2.in",
+      },
+      exitAt + 0.01,
+    );
   }
 
-  const fInfoBottom = q(fromIdx, 'info-bottom');
+  const fInfoBottom = q(fromIdx, "info-bottom");
   if (fInfoBottom) {
     const children = Array.from(fInfoBottom.children) as HTMLElement[];
-    tl.to(children, {
-      y: 50, opacity: 0, duration: 0.07, stagger: 0.008, ease: 'power2.in',
-    }, exitAt + 0.015);
+    tl.to(
+      children,
+      {
+        y: 50,
+        opacity: 0,
+        duration: 0.07,
+        stagger: 0.008,
+        ease: "power2.in",
+      },
+      exitAt + 0.015,
+    );
   }
 
-  const fGlow = q(fromIdx, 'glow');
+  const fGlow = q(fromIdx, "glow");
   if (fGlow)
-    tl.to(fGlow, { opacity: 0, duration: 0.08, ease: 'none' }, exitAt + 0.01);
+    tl.to(fGlow, { opacity: 0, duration: 0.08, ease: "none" }, exitAt + 0.01);
 
-  const fDots = q(fromIdx, 'dots');
-  if (fDots)
-    tl.to(fDots, { autoAlpha: 0, scale: 0, duration: 0.01 }, exitAt);
+  const fDots = q(fromIdx, "dots");
+  if (fDots) tl.to(fDots, { autoAlpha: 0, scale: 0, duration: 0.01 }, exitAt);
 
   /* ────── ENTER next car ────── */
 
-  const tGlow = q(toIdx, 'glow');
+  const tGlow = q(toIdx, "glow");
   if (tGlow)
-    tl.to(tGlow, { opacity: 0.3, duration: 0.12, ease: 'none' }, enterAt);
+    tl.to(tGlow, { opacity: 0.3, duration: 0.12, ease: "none" }, enterAt);
 
-  const tBrand = q(toIdx, 'brand');
+  const tBrand = q(toIdx, "brand");
   if (tBrand) {
-    tl.to(tBrand, {
-      scale: 1, filter: 'blur(0px)', opacity: 0.22, x: 0,
-      duration: 0.15, ease: 'power3.out',
-    }, enterAt + 0.01);
-    tl.to(tBrand, { opacity: 0.13, duration: 0.06, ease: 'none' }, enterAt + 0.17);
+    tl.to(
+      tBrand,
+      {
+        scale: 1,
+        filter: "blur(0px)",
+        opacity: 0.22,
+        x: 0,
+        duration: 0.15,
+        ease: "power3.out",
+      },
+      enterAt + 0.01,
+    );
+    tl.to(
+      tBrand,
+      { opacity: 0.13, duration: 0.06, ease: "none" },
+      enterAt + 0.17,
+    );
   }
 
-  const tImg = q(toIdx, 'image');
+  const tImg = q(toIdx, "image");
   if (tImg) {
-    tl.to(tImg, {
-      scale: 1, filter: 'blur(0px)', opacity: 1, rotationY: 0,
-      duration: 0.14, ease: 'power2.out',
-    }, enterAt + 0.03);
+    tl.to(
+      tImg,
+      {
+        scale: 1,
+        filter: "blur(0px)",
+        opacity: 1,
+        rotationY: 0,
+        duration: 0.14,
+        ease: "power2.out",
+      },
+      enterAt + 0.03,
+    );
   }
 
-  const tInfoTop = q(toIdx, 'info-top');
+  const tInfoTop = q(toIdx, "info-top");
   if (tInfoTop) {
     const children = Array.from(tInfoTop.children) as HTMLElement[];
-    tl.to(children, {
-      x: 0, opacity: 1,
-      duration: 0.09, stagger: 0.018, ease: 'power3.out',
-    }, enterAt + 0.06);
+    tl.to(
+      children,
+      {
+        x: 0,
+        opacity: 1,
+        duration: 0.09,
+        stagger: 0.018,
+        ease: "power3.out",
+      },
+      enterAt + 0.06,
+    );
   }
 
-  const tInfoBottom = q(toIdx, 'info-bottom');
+  const tInfoBottom = q(toIdx, "info-bottom");
   if (tInfoBottom) {
     const children = Array.from(tInfoBottom.children) as HTMLElement[];
-    tl.to(children, {
-      y: 0, opacity: 1,
-      duration: 0.08, stagger: 0.022, ease: 'power3.out',
-    }, enterAt + 0.10);
+    tl.to(
+      children,
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.08,
+        stagger: 0.022,
+        ease: "power3.out",
+      },
+      enterAt + 0.1,
+    );
   }
 
-  const tDots = q(toIdx, 'dots');
+  const tDots = q(toIdx, "dots");
   if (tDots) {
-    tl.to(tDots, {
-      autoAlpha: 1, scale: 1,
-      duration: 0.04, ease: 'back.out(2.5)',
-    }, enterAt + 0.08);
+    tl.to(
+      tDots,
+      {
+        autoAlpha: 1,
+        scale: 1,
+        duration: 0.04,
+        ease: "back.out(2.5)",
+      },
+      enterAt + 0.08,
+    );
   }
 }
 
@@ -586,7 +770,7 @@ function CarPanel({
             lg:right-auto lg:bottom-auto lg:left-[clamp(0.5rem,2vw,2rem)] lg:top-1/2 lg:-translate-y-1/2 lg:w-[clamp(180px,28vw,380px)] lg:h-[clamp(180px,28vw,380px)]"
           style={{
             opacity: 0,
-            mixBlendMode: 'screen',
+            mixBlendMode: "screen",
           }}
         >
           <img
@@ -594,7 +778,7 @@ function CarPanel({
             alt=""
             className="w-full h-auto object-contain"
             style={{
-              filter: car.logoInvert ? 'invert(1)' : 'none',
+              filter: car.logoInvert ? "invert(1)" : "none",
             }}
             draggable={false}
             loading="lazy"
@@ -605,7 +789,7 @@ function CarPanel({
       {/* ── Content panel ── */}
       <div
         className={`absolute inset-0 z-10 flex items-center ${
-          isActive ? '' : 'pointer-events-none'
+          isActive ? "" : "pointer-events-none"
         }`}
       >
         <div className="max-w-site mx-auto section-padding w-full pt-16 lg:pt-36 pb-6 lg:pb-16">
@@ -622,7 +806,7 @@ function CarPanel({
                 </div>
                 <h2
                   className="font-display font-bold uppercase leading-[0.92] text-foreground mb-2 lg:mb-3"
-                  style={{ fontSize: 'clamp(1.6rem, 4.5vw, 4.5rem)' }}
+                  style={{ fontSize: "clamp(1.6rem, 4.5vw, 4.5rem)" }}
                 >
                   {car.model}
                 </h2>
@@ -655,13 +839,13 @@ function CarPanel({
                 </div>
                 <div className="flex flex-wrap gap-2 lg:gap-3">
                   <button
-                    onClick={() => scrollToTarget('contact')}
+                    onClick={() => scrollToTarget("contact")}
                     className="font-display text-sm font-bold tracking-wide px-5 lg:px-8 py-2.5 lg:py-3.5 bg-accent text-accent-foreground hover:bg-accent/90 transition-colors duration-300 cursor-pointer"
                   >
                     {t("hero.requestQuote")}
                   </button>
                   <button
-                    onClick={() => scrollToTarget('services')}
+                    onClick={() => scrollToTarget("services")}
                     className="font-display text-sm font-bold tracking-wide px-5 lg:px-8 py-2.5 lg:py-3.5 bg-white/20 backdrop-blur-sm text-white border border-white/30 rounded-lg hover:bg-white/30 transition-all duration-300 cursor-pointer"
                   >
                     {t("hero.viewFleet")}
@@ -672,7 +856,7 @@ function CarPanel({
 
             {/* ── Right: image card ── */}
             <div className="order-1 lg:order-2">
-              <div className="relative" style={{ perspective: '1000px' }}>
+              <div className="relative" style={{ perspective: "1000px" }}>
                 <div
                   data-car={carIdx}
                   data-anim="glow"
@@ -687,7 +871,7 @@ function CarPanel({
                   data-car={carIdx}
                   data-anim="image"
                   className="relative aspect-[16/10] overflow-hidden border border-subtle bg-card"
-                  style={{ transformStyle: 'preserve-3d' }}
+                  style={{ transformStyle: "preserve-3d" }}
                   onTouchStart={handleTouchStart}
                   onTouchEnd={handleTouchEnd}
                 >
@@ -695,7 +879,9 @@ function CarPanel({
                   <div
                     ref={imgContainerRef}
                     className="absolute inset-0"
-                    style={{ filter: 'brightness(0.88) contrast(1.12) saturate(0.8)' }}
+                    style={{
+                      filter: "brightness(0.88) contrast(1.12) saturate(0.8)",
+                    }}
                   >
                     {images.map((src, i) => (
                       <img
@@ -705,9 +891,9 @@ function CarPanel({
                         className="absolute inset-0 w-full h-full object-cover"
                         style={{
                           opacity: i === 0 ? 1 : 0,
-                          objectPosition: car.imagePosition || 'center center',
+                          objectPosition: car.imagePosition || "center center",
                         }}
-                        loading={i === 0 && carIdx === 0 ? 'eager' : 'lazy'}
+                        loading={i === 0 && carIdx === 0 ? "eager" : "lazy"}
                       />
                     ))}
                   </div>
@@ -716,7 +902,8 @@ function CarPanel({
                   <div
                     className="absolute inset-0 pointer-events-none z-[1]"
                     style={{
-                      background: 'radial-gradient(ellipse at center, transparent 40%, hsl(210 12% 7% / 0.45) 100%)',
+                      background:
+                        "radial-gradient(ellipse at center, transparent 40%, hsl(210 12% 7% / 0.45) 100%)",
                     }}
                   />
 
@@ -735,7 +922,13 @@ function CarPanel({
                     aria-label={t("a11y.previousImage")}
                   >
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                      <path d="M10 12L6 8L10 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                      <path
+                        d="M10 12L6 8L10 4"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
                     </svg>
                   </button>
                   <button
@@ -744,14 +937,20 @@ function CarPanel({
                     aria-label={t("a11y.nextImage")}
                   >
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                      <path d="M6 12L10 8L6 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                      <path
+                        d="M6 12L10 8L6 4"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
                     </svg>
                   </button>
 
                   {/* Image counter */}
                   <div className="absolute bottom-2 right-2 lg:bottom-3 lg:right-3 z-[2] font-display text-sm font-medium tracking-normal text-white/80 bg-background/50 backdrop-blur-sm px-2 py-1 lg:px-3 lg:py-1.5">
-                    {String(galleryIndex + 1).padStart(2, '0')}&nbsp;/&nbsp;
-                    {String(images.length).padStart(2, '0')}
+                    {String(galleryIndex + 1).padStart(2, "0")}&nbsp;/&nbsp;
+                    {String(images.length).padStart(2, "0")}
                   </div>
                 </div>
 
@@ -767,8 +966,8 @@ function CarPanel({
                       onClick={() => onGoToImage(carIdx, i)}
                       className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
                         i === galleryIndex
-                          ? 'w-6 bg-accent'
-                          : 'w-1.5 bg-muted-foreground/40 hover:bg-muted-foreground/60'
+                          ? "w-6 bg-accent"
+                          : "w-1.5 bg-muted-foreground/40 hover:bg-muted-foreground/60"
                       }`}
                       aria-label={`View image ${i + 1}`}
                     />

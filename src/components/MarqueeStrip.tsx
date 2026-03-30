@@ -22,13 +22,12 @@ const MarqueeStrip = () => {
       <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
 
-      {/* Marquee track */}
-      <div className="flex animate-marquee">
-        {[0, 1].map((set) => (
+      {/* Marquee track — 4 copies ensures seamless loop at any width */}
+      <div className="flex animate-marquee w-max">
+        {[0, 1, 2, 3].map((set) => (
           <div key={set} className="flex shrink-0 items-center">
             {ITEMS.map((item, i) => (
               <div key={`${set}-${i}`} className="flex items-center shrink-0">
-                {/* Orange slash separator */}
                 <span className="font-display font-extrabold text-accent text-lg lg:text-xl shrink-0 mx-4 lg:mx-6">
                   /
                 </span>
