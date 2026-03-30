@@ -12,13 +12,14 @@ const ContactSection = () => {
   useEffect(() => {
     if (!sectionRef.current) return;
     const els = sectionRef.current.querySelectorAll('.reveal-item');
+    const tweens: gsap.core.Tween[] = [];
     els.forEach((el) => {
-      gsap.fromTo(el, { y: 50, opacity: 0 }, {
+      tweens.push(gsap.fromTo(el, { y: 50, opacity: 0 }, {
         y: 0, opacity: 1, duration: 1, ease: 'power3.out',
         scrollTrigger: { trigger: el, start: 'top 85%', once: true },
-      });
+      }));
     });
-    return () => ScrollTrigger.getAll().forEach(t => t.kill());
+    return () => tweens.forEach(t => t.kill());
   }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -169,7 +170,7 @@ const ContactSection = () => {
                     disabled={!consent}
                     className={`w-full font-display text-sm uppercase tracking-widest py-4 transition-all duration-300 ${
                       consent
-                        ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+                        ? 'bg-accent text-accent-foreground hover:bg-accent/90'
                         : 'bg-secondary text-muted-foreground cursor-not-allowed'
                     }`}
                   >

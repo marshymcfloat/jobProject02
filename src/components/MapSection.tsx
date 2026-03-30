@@ -9,11 +9,11 @@ const MapSection = () => {
 
   useEffect(() => {
     if (!sectionRef.current) return;
-    gsap.fromTo(sectionRef.current.querySelector('.map-container'), { y: 40, opacity: 0 }, {
+    const tween = gsap.fromTo(sectionRef.current.querySelector('.map-container'), { y: 40, opacity: 0 }, {
       y: 0, opacity: 1, duration: 1, ease: 'power3.out',
       scrollTrigger: { trigger: sectionRef.current, start: 'top 85%', once: true },
     });
-    return () => ScrollTrigger.getAll().forEach(t => t.kill());
+    return () => tween.kill();
   }, []);
 
   return (
@@ -23,7 +23,7 @@ const MapSection = () => {
           <iframe
             title="AK Anleggstjenester AS Location"
             src="https://www.openstreetmap.org/export/embed.html?bbox=9.04%2C59.07%2C9.12%2C59.12&layer=mapnik&marker=59.095%2C9.08"
-            className="w-full h-full border-0 grayscale contrast-125 brightness-75"
+            className="w-full h-full border-0 grayscale contrast-110 brightness-95"
             loading="lazy"
           />
         </div>

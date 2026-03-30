@@ -10,13 +10,14 @@ const AboutSection = () => {
   useEffect(() => {
     if (!sectionRef.current) return;
     const els = sectionRef.current.querySelectorAll('.reveal-item');
+    const tweens: gsap.core.Tween[] = [];
     els.forEach((el) => {
-      gsap.fromTo(el, { y: 50, opacity: 0 }, {
+      tweens.push(gsap.fromTo(el, { y: 50, opacity: 0 }, {
         y: 0, opacity: 1, duration: 1, ease: 'power3.out',
         scrollTrigger: { trigger: el, start: 'top 85%', once: true },
-      });
+      }));
     });
-    return () => ScrollTrigger.getAll().forEach(t => t.kill());
+    return () => tweens.forEach(t => t.kill());
   }, []);
 
   return (

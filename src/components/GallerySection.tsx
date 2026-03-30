@@ -17,13 +17,14 @@ const GallerySection = () => {
   useEffect(() => {
     if (!sectionRef.current) return;
     const els = sectionRef.current.querySelectorAll('.gallery-item');
+    const tweens: gsap.core.Tween[] = [];
     els.forEach((el, i) => {
-      gsap.fromTo(el, { y: 60, opacity: 0 }, {
+      tweens.push(gsap.fromTo(el, { y: 60, opacity: 0 }, {
         y: 0, opacity: 1, duration: 0.9, delay: i * 0.1, ease: 'power3.out',
         scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-      });
+      }));
     });
-    return () => ScrollTrigger.getAll().forEach(t => t.kill());
+    return () => tweens.forEach(t => t.kill());
   }, []);
 
   return (

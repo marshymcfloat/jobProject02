@@ -51,6 +51,40 @@
     --sidebar-border: 210 8% 18%;
     --sidebar-ring: 200 20% 45%;
   }
+
+  /* ── Light theme for middle sections (Services → Contact) ── */
+  .section-light {
+    --background: 210 15% 97%;
+    --foreground: 210 20% 12%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 210 20% 12%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 210 20% 12%;
+
+    --primary: 200 28% 38%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 210 14% 93%;
+    --secondary-foreground: 210 10% 35%;
+
+    --muted: 210 12% 94%;
+    --muted-foreground: 210 8% 45%;
+
+    --accent: 24 63% 47%;
+    --accent-foreground: 0 0% 100%;
+
+    --border: 210 12% 88%;
+    --input: 210 14% 95%;
+    --ring: 200 28% 38%;
+
+    --surface-elevated: 210 12% 95%;
+    --silver: 210 8% 35%;
+    --text-secondary: 210 10% 35%;
+    --text-tertiary: 210 8% 55%;
+    --border-subtle: 210 15% 15%;
+  }
 }
 
 @layer base {

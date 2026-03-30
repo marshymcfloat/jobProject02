@@ -1,0 +1,126 @@
+/**
+ * Car fleet data for the hero showcase.
+ * UPDATE the brand, model, tagline, and specs to match the actual vehicles.
+ * Images are auto-loaded from src/assets/cars/ by filename prefix (car1-, car2-, etc.)
+ */
+
+import mustangLogo from '../assets/logo/mustang.png';
+import kiaLogo from '../assets/logo/kia.png';
+import bydLogo from '../assets/logo/byd.png';
+
+const imageModules = import.meta.glob<string>('../assets/cars/*.jpg', {
+  eager: true,
+  import: 'default',
+});
+
+function getImages(carId: string): string[] {
+  return Object.entries(imageModules)
+    .filter(([path]) => path.includes(`/${carId}-`))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([, url]) => url);
+}
+
+/** Move a specific image to the front of the array */
+function withFirstImage(images: string[], filename: string): string[] {
+  const idx = images.findIndex((img) => img.includes(filename));
+  if (idx <= 0) return images;
+  const copy = [...images];
+  const [item] = copy.splice(idx, 1);
+  copy.unshift(item);
+  return copy;
+}
+
+export interface CarSpec {
+  label: string;
+  value: string;
+}
+
+export interface Car {
+  id: string;
+  brand: string;
+  model: string;
+  tagline: string;
+  specs: CarSpec[];
+  images: string[];
+  accent: string;
+  logo?: string;
+  logoInvert?: boolean; // true for dark logos that need CSS invert on dark bg
+  imagePosition?: string; // CSS object-position override for portrait/awkward crops
+}
+
+export const cars: Car[] = [
+  {
+    id: 'car1',
+    brand: 'BMW',
+    model: 'X5 xDrive40i',
+    tagline: 'Commanding presence. Effortless power.',
+    specs: [
+      { label: 'HP', value: '340' },
+      { label: 'Drivetrain', value: 'AWD' },
+      { label: 'Seats', value: '5+2' },
+    ],
+    images: getImages('car1'),
+    accent: '210 50% 40%',
+  },
+  {
+    id: 'car2',
+    brand: 'Mercedes-Benz',
+    model: 'GLE 450',
+    tagline: 'Refined luxury meets rugged capability.',
+    specs: [
+      { label: 'HP', value: '367' },
+      { label: 'Drivetrain', value: '4MATIC' },
+      { label: 'Seats', value: '5' },
+    ],
+    images: getImages('car2'),
+    accent: '220 35% 42%',
+  },
+  {
+    id: 'car3',
+    brand: 'Ford',
+    model: 'Mustang Mach-E',
+    tagline: 'Born to run. Built to electrify.',
+    specs: [
+      { label: 'HP', value: '346' },
+      { label: 'Drivetrain', value: 'AWD' },
+      { label: 'Range', value: '540 km' },
+    ],
+    images: withFirstImage(getImages('car3'), 'car3-b'),
+    accent: '215 40% 42%',
+    logo: mustangLogo,
+  },
+  {
+    id: 'car4',
+    brand: 'Kia',
+    model: 'EV6',
+    tagline: 'Movement that inspires. Technology that delivers.',
+    specs: [
+      { label: 'HP', value: '325' },
+      { label: 'Drivetrain', value: 'AWD' },
+      { label: 'Range', value: '528 km' },
+    ],
+    images: getImages('car4'),
+    accent: '220 30% 38%',
+    logo: kiaLogo,
+    logoInvert: true,
+  },
+  {
+    id: 'car5',
+    brand: 'BYD',
+    model: 'Tang',
+    tagline: 'Electric ambition. Uncompromised luxury.',
+    specs: [
+      { label: 'HP', value: '517' },
+      { label: 'Drivetrain', value: 'AWD' },
+      { label: 'Range', value: '400 km' },
+    ],
+    images: getImages('car5'),
+    accent: '0 50% 45%',
+    logo: bydLogo,
+    logoInvert: true,
+    imagePosition: 'center 38%',
+  },
+];
+
+export const featuredCar = cars[0];
+export const featuredCars = [cars[2], cars[3], cars[4]];
