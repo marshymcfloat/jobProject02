@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { scrollToTarget } from '@/hooks/use-lock-scroll';
+import { useTranslation } from 'react-i18next';
 
 import panelTools from '@/assets/about/panel-tools.jpg';
 import panelFleet from '@/assets/about/panel-fleet.jpg';
@@ -22,6 +23,7 @@ const AboutSection = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
+  const { t } = useTranslation();
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -56,15 +58,104 @@ const AboutSection = () => {
       const frames = track.querySelectorAll('[data-frame]');
       const tweens: gsap.core.Tween[] = [scrollTween];
 
-      frames.forEach((frame) => {
-        // Reveals
+      frames.forEach((frame, frameIdx) => {
+        // ── Eyebrow: line draws, then text fades in ──
+        const eyebrow = frame.querySelector('[data-reveal-eyebrow]') as HTMLElement;
+        const eyebrowLines = frame.querySelectorAll('[data-eyebrow-line]');
+        if (eyebrow && eyebrowLines.length) {
+          gsap.set(eyebrowLines, { scaleX: 0 });
+          gsap.set(eyebrow, { opacity: 0 });
+          const eyebrowTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: frame,
+              start: 'left 75%',
+              containerAnimation: scrollTween,
+              once: true,
+            },
+          });
+          eyebrowTl.to(eyebrow, { opacity: 1, duration: 0.01 });
+          eyebrowTl.to(eyebrowLines, { scaleX: 1, duration: 0.6, ease: 'power3.out' }, 0);
+          const eyebrowText = eyebrow.querySelector('span:not([data-eyebrow-line])');
+          if (eyebrowText) {
+            eyebrowTl.fromTo(eyebrowText,
+              { opacity: 0, x: -10 },
+              { opacity: 1, x: 0, duration: 0.5, ease: 'power2.out' }, 0.3);
+          }
+          tweens.push(eyebrowTl as unknown as gsap.core.Tween);
+        }
+
+        // ── Small label — slides in from left ──
+        const established = frame.querySelector('[data-reveal-established]') as HTMLElement;
+        if (established) {
+          gsap.set(established, { opacity: 0, x: -30 });
+          tweens.push(
+            gsap.to(established, {
+              opacity: 1, x: 0, duration: 0.8, ease: 'power3.out',
+              scrollTrigger: {
+                trigger: frame, start: 'left 70%',
+                containerAnimation: scrollTween, once: true,
+              },
+            })
+          );
+        }
+
+        // ── Hero text — slides up from below ──
+        const heroEls = frame.querySelectorAll('[data-reveal-year]');
+        if (heroEls.length) {
+          gsap.set(heroEls, { yPercent: 120, opacity: 0 });
+          heroEls.forEach((el, i) => {
+            tweens.push(
+              gsap.to(el, {
+                yPercent: 0, opacity: 1,
+                duration: 1.2, ease: 'power4.out',
+                delay: i * 0.15,
+                scrollTrigger: {
+                  trigger: frame, start: 'left 68%',
+                  containerAnimation: scrollTween, once: true,
+                },
+              })
+            );
+          });
+        }
+
+        // ── Year glow (Frame 1 only) ──
+        const yearGlow = frame.querySelector('[data-year-glow]') as HTMLElement;
+        if (yearGlow) {
+          tweens.push(
+            gsap.to(yearGlow, {
+              opacity: 1, duration: 1.5, ease: 'power2.out',
+              scrollTrigger: {
+                trigger: frame, start: 'left 65%',
+                containerAnimation: scrollTween, once: true,
+              },
+            })
+          );
+        }
+
+        // ── Date/subtitle — fades in with letter spacing ──
+        const date = frame.querySelector('[data-reveal-date]') as HTMLElement;
+        if (date) {
+          gsap.set(date, { opacity: 0, letterSpacing: '0.5em' });
+          tweens.push(
+            gsap.to(date, {
+              opacity: 1, letterSpacing: '0.15em',
+              duration: 1.0, ease: 'power2.out',
+              scrollTrigger: {
+                trigger: frame, start: 'left 62%',
+                containerAnimation: scrollTween, once: true,
+              },
+            })
+          );
+        }
+
+        // Generic reveals (used by Frame 1's body text + all other frames)
         const reveals = frame.querySelectorAll('[data-reveal]');
         if (reveals.length) {
           gsap.set(reveals, { y: 35, opacity: 0 });
           tweens.push(
             gsap.to(reveals, {
               y: 0, opacity: 1,
-              duration: 0.7, stagger: 0.1, ease: 'power3.out',
+              duration: 0.7, stagger: 0.15, ease: 'power3.out',
               scrollTrigger: {
                 trigger: frame,
                 start: 'left 75%',
@@ -174,19 +265,199 @@ const AboutSection = () => {
       return () => tweens.forEach((t) => t.kill());
     });
 
-    /* ── Mobile: vertical layout, simple reveals ── */
+    /* ── Mobile: stacking cards + rich animations ── */
     mm.add('(max-width: 767px)', () => {
       const tweens: gsap.core.Tween[] = [];
-      const els = section.querySelectorAll('[data-reveal], [data-card]');
-      els.forEach((el) => {
-        gsap.set(el, { y: 30, opacity: 0 });
-        tweens.push(
-          gsap.to(el, {
-            y: 0, opacity: 1, duration: 0.7, ease: 'power3.out',
-            scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-          })
-        );
+      const allFrames = section.querySelectorAll('[data-frame]') as NodeListOf<HTMLElement>;
+      const totalFrames = allFrames.length;
+
+      // Make frames stack on top of each other
+      allFrames.forEach((frame, i) => {
+        if (i < totalFrames - 1) {
+          const nextFrame = allFrames[i + 1];
+
+          // Pin this card while the next one scrolls up over it
+          const st = ScrollTrigger.create({
+            trigger: frame,
+            start: 'top top',
+            end: 'bottom top',
+            pin: true,
+            pinSpacing: false,
+          });
+          tweens.push(st as unknown as gsap.core.Tween);
+
+          // Scale down + darken as the NEXT card scrolls over this one
+          tweens.push(
+            gsap.fromTo(frame,
+              { scale: 1, filter: 'brightness(1)' },
+              {
+                scale: 0.92,
+                filter: 'brightness(0.3)',
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: nextFrame,
+                  start: 'top bottom',
+                  end: 'top 20%',
+                  scrub: 0.5,
+                },
+              }
+            )
+          );
+        }
+
+        // ── Per-frame content animations ──
+
+        // Background parallax
+        const pImg = frame.querySelector('[data-parallax-img]') as HTMLElement;
+        if (pImg) {
+          tweens.push(
+            gsap.fromTo(pImg,
+              { yPercent: -8 },
+              {
+                yPercent: 8, ease: 'none',
+                scrollTrigger: {
+                  trigger: frame,
+                  start: 'top bottom',
+                  end: 'bottom top',
+                  scrub: true,
+                },
+              }
+            )
+          );
+        }
+
+        // Eyebrow — line draws then text fades
+        const eyebrow = frame.querySelector('[data-reveal-eyebrow]') as HTMLElement;
+        const eyebrowLines = frame.querySelectorAll('[data-eyebrow-line]');
+        if (eyebrow && eyebrowLines.length) {
+          gsap.set(eyebrowLines, { scaleX: 0 });
+          gsap.set(eyebrow, { opacity: 0 });
+          const eyebrowTl = gsap.timeline({
+            scrollTrigger: { trigger: frame, start: 'top 60%', once: true },
+          });
+          eyebrowTl.to(eyebrow, { opacity: 1, duration: 0.01 });
+          eyebrowTl.to(eyebrowLines, { scaleX: 1, duration: 0.6, ease: 'power3.out' }, 0);
+          const eyebrowText = eyebrow.querySelector('span:not([data-eyebrow-line])');
+          if (eyebrowText) {
+            eyebrowTl.fromTo(eyebrowText,
+              { opacity: 0, x: -10 },
+              { opacity: 1, x: 0, duration: 0.5, ease: 'power2.out' }, 0.3);
+          }
+          tweens.push(eyebrowTl as unknown as gsap.core.Tween);
+        }
+
+        // Small label — slides in from left
+        const established = frame.querySelector('[data-reveal-established]') as HTMLElement;
+        if (established) {
+          gsap.set(established, { opacity: 0, x: -20 });
+          tweens.push(
+            gsap.to(established, {
+              opacity: 1, x: 0, duration: 0.7, ease: 'power3.out',
+              scrollTrigger: { trigger: frame, start: 'top 55%', once: true },
+            })
+          );
+        }
+
+        // Hero text — slides up from below
+        const heroEls = frame.querySelectorAll('[data-reveal-year]');
+        if (heroEls.length) {
+          gsap.set(heroEls, { yPercent: 100, opacity: 0 });
+          heroEls.forEach((el, idx) => {
+            tweens.push(
+              gsap.to(el, {
+                yPercent: 0, opacity: 1,
+                duration: 1.0, ease: 'power4.out',
+                delay: idx * 0.12,
+                scrollTrigger: { trigger: frame, start: 'top 50%', once: true },
+              })
+            );
+          });
+        }
+
+        // Date — letter spacing compression
+        const date = frame.querySelector('[data-reveal-date]') as HTMLElement;
+        if (date) {
+          gsap.set(date, { opacity: 0, letterSpacing: '0.4em' });
+          tweens.push(
+            gsap.to(date, {
+              opacity: 1, letterSpacing: '0.15em',
+              duration: 0.8, ease: 'power2.out',
+              scrollTrigger: { trigger: frame, start: 'top 45%', once: true },
+            })
+          );
+        }
+
+        // Line draws
+        const lines = frame.querySelectorAll('[data-line-draw]');
+        lines.forEach((line) => {
+          gsap.set(line, { scaleX: 0 });
+          tweens.push(
+            gsap.to(line, {
+              scaleX: 1, duration: 0.8, ease: 'power3.out',
+              scrollTrigger: { trigger: frame, start: 'top 40%', once: true },
+            })
+          );
+        });
+
+        // Generic reveals
+        const reveals = frame.querySelectorAll('[data-reveal]');
+        reveals.forEach((el, idx) => {
+          gsap.set(el, { y: 25, opacity: 0 });
+          tweens.push(
+            gsap.to(el, {
+              y: 0, opacity: 1, duration: 0.6, ease: 'power3.out',
+              delay: idx * 0.08,
+              scrollTrigger: { trigger: frame, start: 'top 40%', once: true },
+            })
+          );
+        });
+
+        // Cards — bounce in
+        const cards = frame.querySelectorAll('[data-card]');
+        if (cards.length) {
+          gsap.set(cards, { y: 40, opacity: 0, scale: 0.95 });
+          cards.forEach((card, idx) => {
+            tweens.push(
+              gsap.to(card, {
+                y: 0, opacity: 1, scale: 1,
+                duration: 0.6, ease: 'back.out(1.4)',
+                delay: idx * 0.1,
+                scrollTrigger: { trigger: frame, start: 'top 35%', once: true },
+              })
+            );
+          });
+        }
+
+        // Year glow
+        const yearGlow = frame.querySelector('[data-year-glow]') as HTMLElement;
+        if (yearGlow) {
+          tweens.push(
+            gsap.to(yearGlow, {
+              opacity: 1, duration: 1.2, ease: 'power2.out',
+              scrollTrigger: { trigger: frame, start: 'top 50%', once: true },
+            })
+          );
+        }
+
+        // Typewriter
+        const typeEl = frame.querySelector('[data-typewriter]') as HTMLElement;
+        if (typeEl) {
+          const fullText = typeEl.dataset.text || '';
+          typeEl.textContent = '';
+          tweens.push(
+            gsap.to({ length: 0 }, {
+              length: fullText.length,
+              duration: 1.5, ease: 'none',
+              onUpdate() {
+                typeEl.textContent = fullText.slice(0, Math.round(this.targets()[0].length));
+              },
+              scrollTrigger: { trigger: frame, start: 'top 35%', once: true },
+            })
+          );
+        }
       });
+
+      // Counter
       const counter = section.querySelector('[data-counter]') as HTMLElement;
       if (counter) {
         const obj = { val: 2000 };
@@ -194,18 +465,21 @@ const AboutSection = () => {
           gsap.to(obj, {
             val: 2019, duration: 2, ease: 'power2.out',
             onUpdate: () => { counter.textContent = String(Math.round(obj.val)); },
-            scrollTrigger: { trigger: counter, start: 'top 85%', once: true },
+            scrollTrigger: { trigger: counter, start: 'top 50%', once: true },
           })
         );
       }
-      return () => tweens.forEach((t) => t.kill());
+
+      return () => tweens.forEach((t) => {
+        if ('kill' in t) t.kill();
+      });
     });
 
     return () => mm.revert();
   }, []);
 
   return (
-    <section id="about" ref={sectionRef} className="relative overflow-hidden bg-background">
+    <section id="about" ref={sectionRef} className="relative overflow-hidden bg-background" style={{ backgroundColor: 'hsl(210 12% 7%)' }}>
       {/* Progress bar — sticks to bottom during pin */}
       <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-border/40 z-30">
         <div
@@ -217,12 +491,12 @@ const AboutSection = () => {
 
       {/* Frame navigation dots — fixed center-bottom */}
       <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 hidden md:flex items-center gap-6">
-        {['Story', 'Services', 'Location', 'Contact'].map((label, i) => (
+        {[t('about.navStory'), t('about.navServices'), t('about.navLocation'), t('about.navContact')].map((label, i) => (
           <span
             key={label}
-            className="font-display text-[10px] uppercase tracking-[0.2em] text-muted-foreground"
+            className="font-display text-sm font-medium tracking-normal text-white/80"
           >
-            <span className="text-accent mr-1.5">{String(i + 1).padStart(2, '0')}</span>
+            <span className="text-white/90 mr-1.5">{String(i + 1).padStart(2, '0')}</span>
             {label}
           </span>
         ))}
@@ -256,38 +530,63 @@ const AboutSection = () => {
           <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/30" />
 
+          {/* Faint accent glow behind the year */}
+          <div
+            data-year-glow
+            className="absolute pointer-events-none z-[1]"
+            style={{
+              left: '10%',
+              top: '35%',
+              width: 'clamp(300px, 40vw, 600px)',
+              height: 'clamp(200px, 25vw, 400px)',
+              background: 'radial-gradient(ellipse at center, hsl(24 63% 47% / 0.12) 0%, transparent 70%)',
+              filter: 'blur(60px)',
+              opacity: 0,
+            }}
+          />
+
           <div className="relative z-10 flex items-center max-w-site mx-auto section-padding w-full">
-            <div className="max-w-xl">
-              <div data-reveal className="flex items-center gap-3 mb-6">
-                <span className="block w-8 h-px bg-accent" />
-                <span className="font-display text-xs uppercase tracking-[0.25em] text-accent">
-                  Our Story
+            <div className="max-w-2xl">
+              <div data-reveal-eyebrow className="flex items-center gap-3 mb-8">
+                <span data-eyebrow-line className="block w-10 h-px bg-accent origin-left" />
+                <span className="font-display text-sm font-semibold tracking-wide text-white/90">
+                  {t('about.frame1.eyebrow')}
                 </span>
               </div>
 
-              <div data-reveal className="mb-4">
-                <span className="font-display font-bold uppercase text-white/90 block" style={{ fontSize: 'clamp(1.4rem, 2.5vw, 2rem)' }}>
-                  Established
-                </span>
+              <span
+                data-reveal-established
+                className="font-display text-sm font-medium tracking-wide text-white/80 block mb-3"
+              >
+                {t('about.frame1.established')}
+              </span>
+
+              <div className="overflow-hidden mb-2">
                 <span
                   data-counter
-                  className="font-display font-extrabold uppercase text-accent block leading-none"
-                  style={{ fontSize: 'clamp(4rem, 10vw, 9rem)' }}
+                  data-reveal-year
+                  className="font-display font-extrabold text-accent block leading-none"
+                  style={{ fontSize: 'clamp(5rem, 14vw, 12rem)', letterSpacing: '-0.02em' }}
                 >
                   2019
                 </span>
               </div>
 
-              <div data-line-draw className="w-16 h-px bg-accent/60 mb-6 origin-left" />
+              <span
+                data-reveal-date
+                className="font-body text-sm font-medium text-white/80 tracking-wide block mb-8"
+              >
+                {t('about.frame1.date')}
+              </span>
 
-              <p data-reveal className="font-body text-base lg:text-lg text-white/75 leading-relaxed mb-4 max-w-md">
-                AK Anleggstjenester AS was founded on June 17, 2019 in Drangedal, Telemark.
-                A small company built for practical work — rental of vehicles, machines, and
-                equipment for the construction industry.
+              <div data-line-draw className="w-20 h-px bg-accent/50 mb-8 origin-left" />
+
+              <p data-reveal className="font-body text-lg lg:text-xl text-white/80 leading-relaxed mb-4 max-w-lg">
+                {t('about.frame1.body')}
               </p>
 
-              <p data-reveal className="font-body text-sm text-white/40">
-                Org. nr. 923 077 634 — Private Limited Company (AS)
+              <p data-reveal className="font-body text-sm font-medium text-white/80 tracking-normal">
+                {t('about.frame1.orgInfo')}
               </p>
             </div>
           </div>
@@ -315,41 +614,69 @@ const AboutSection = () => {
 
           <div className="relative z-10 flex items-center max-w-site mx-auto section-padding w-full">
             <div className="w-full max-w-3xl">
-              <div data-reveal className="flex items-center gap-3 mb-6">
-                <span className="block w-8 h-px bg-accent" />
-                <span className="font-display text-xs uppercase tracking-[0.25em] text-accent">
-                  What We Do
+              {/* Eyebrow */}
+              <div data-reveal-eyebrow className="flex items-center gap-3 mb-8">
+                <span data-eyebrow-line className="block w-10 h-px bg-accent origin-left" />
+                <span className="font-display text-sm font-semibold tracking-wide text-white/90">
+                  {t('about.frame2.eyebrow')}
                 </span>
               </div>
 
-              <h3
-                data-reveal
-                className="font-display font-extrabold uppercase text-white leading-[0.92] mb-10"
-                style={{ fontSize: 'clamp(1.8rem, 3.5vw, 3rem)' }}
+              {/* Small label */}
+              <span
+                data-reveal-established
+                className="font-display text-sm font-medium tracking-wide text-white/80 block mb-3"
               >
-                Rental Solutions for<br />
-                <span className="text-accent">Construction Work</span>
-              </h3>
+                {t('about.frame2.smallLabel')}
+              </span>
+
+              {/* Hero headline */}
+              <div className="overflow-hidden mb-3">
+                <h3
+                  data-reveal-year
+                  className="font-display font-extrabold uppercase text-white leading-[0.92]"
+                  style={{ fontSize: 'clamp(2.8rem, 7vw, 5.5rem)', letterSpacing: '-0.01em' }}
+                >
+                  {t('about.frame2.headline1')}
+                </h3>
+              </div>
+              <div className="overflow-hidden mb-4">
+                <h3
+                  data-reveal-year
+                  className="font-display font-extrabold uppercase text-accent leading-[0.92]"
+                  style={{ fontSize: 'clamp(2.8rem, 7vw, 5.5rem)', letterSpacing: '-0.01em' }}
+                >
+                  {t('about.frame2.headline2')}
+                </h3>
+              </div>
+
+              {/* Date-style subtitle */}
+              <span
+                data-reveal-date
+                className="font-body text-sm font-medium text-white/80 tracking-wide block mb-10"
+              >
+                {t('about.frame2.subtitle')}
+              </span>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-5">
                 {[
-                  { num: '01', name: 'Vehicles', sub: 'Flexible rental for work-related transport needs' },
-                  { num: '02', name: 'Light Motor Vehicles', sub: 'Cars & light vehicles for day-to-day work' },
-                  { num: '03', name: 'Machines', sub: 'Construction machinery when extra capacity is needed' },
-                  { num: '04', name: 'Equipment', sub: 'Supporting gear for site work & projects' },
+                  { num: '01', name: t('about.frame2.svc1Name'), sub: t('about.frame2.svc1Sub') },
+                  { num: '02', name: t('about.frame2.svc2Name'), sub: t('about.frame2.svc2Sub') },
+                  { num: '03', name: t('about.frame2.svc3Name'), sub: t('about.frame2.svc3Sub') },
+                  { num: '04', name: t('about.frame2.svc4Name'), sub: t('about.frame2.svc4Sub') },
                 ].map((svc) => (
                   <div
                     key={svc.num}
                     data-card
-                    className="border border-white/10 rounded-sm p-5 lg:p-6 bg-white/[0.03] backdrop-blur-sm hover:border-accent/40 hover:bg-accent/[0.05] transition-all duration-300"
+                    className="border border-white/10 p-5 lg:p-6 bg-white/[0.03] backdrop-blur-sm hover:border-accent/40 hover:bg-accent/[0.05] transition-all duration-300 cursor-pointer"
                   >
-                    <span className="font-display text-xs text-accent tabular-nums block mb-2">
+                    <span className="font-display text-sm font-semibold text-white/90 tabular-nums tracking-normal block mb-2">
                       {svc.num}
                     </span>
-                    <span className="font-display font-bold uppercase text-white text-sm lg:text-base block mb-1.5 tracking-wide">
+                    <span className="font-display font-bold text-white text-sm lg:text-base block mb-1.5 tracking-normal">
                       {svc.name}
                     </span>
-                    <span className="font-body text-xs text-white/50 leading-relaxed">
+                    <span className="font-body text-sm font-medium text-white/80 leading-relaxed">
                       {svc.sub}
                     </span>
                   </div>
@@ -381,34 +708,51 @@ const AboutSection = () => {
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
 
           <div className="relative z-10 flex items-center max-w-site mx-auto section-padding w-full">
-            <div className="max-w-xl">
-              <div data-reveal className="flex items-center gap-3 mb-6">
-                <span className="block w-8 h-px bg-accent" />
-                <span className="font-display text-xs uppercase tracking-[0.25em] text-accent">
-                  Where We Work
+            <div className="max-w-2xl">
+              {/* Eyebrow */}
+              <div data-reveal-eyebrow className="flex items-center gap-3 mb-8">
+                <span data-eyebrow-line className="block w-10 h-px bg-accent origin-left" />
+                <span className="font-display text-sm font-semibold tracking-wide text-white/90">
+                  {t('about.frame3.eyebrow')}
                 </span>
               </div>
 
-              <h3
-                data-reveal
-                className="font-display font-extrabold uppercase text-white leading-[0.92] mb-4"
-                style={{ fontSize: 'clamp(2.5rem, 6vw, 5rem)' }}
+              {/* Small label */}
+              <span
+                data-reveal-established
+                className="font-display text-sm font-medium tracking-wide text-white/80 block mb-3"
               >
-                Drangedal<br />
-                <span className="text-accent">&amp; Nearby</span>
-              </h3>
+                {t('about.frame3.basedIn')}
+              </span>
 
-              <div data-line-draw className="w-16 h-px bg-accent/60 mb-6 origin-left" />
+              {/* Hero location name */}
+              <div className="overflow-hidden mb-2">
+                <h3
+                  data-reveal-year
+                  className="font-display font-extrabold uppercase text-white leading-[0.92]"
+                  style={{ fontSize: 'clamp(3.5rem, 9vw, 8rem)', letterSpacing: '-0.02em' }}
+                >
+                  Drangedal
+                </h3>
+              </div>
 
-              <p data-reveal className="font-body text-base lg:text-lg text-white/75 leading-relaxed mb-8 max-w-md">
-                Based in Drangedal, Telemark — we serve local contractors, companies,
-                and customers who need machinery or transport for construction projects
-                in the region.
+              {/* Region subtitle */}
+              <span
+                data-reveal-date
+                className="font-body text-sm font-medium text-white/80 tracking-wide block mb-8"
+              >
+                {t('about.frame3.region')}
+              </span>
+
+              <div data-line-draw className="w-20 h-px bg-accent/50 mb-8 origin-left" />
+
+              <p data-reveal className="font-body text-lg lg:text-xl text-white/80 leading-relaxed mb-8 max-w-lg">
+                {t('about.frame3.body')}
               </p>
 
-              <div data-reveal className="border-l-2 border-accent pl-5 py-1">
-                <span className="font-display text-xs uppercase tracking-[0.2em] text-accent block mb-2">
-                  Registered Address
+              <div data-reveal className="border-l-2 border-accent/40 pl-5 py-2">
+                <span className="font-display text-sm font-semibold tracking-wide text-white/90 block mb-2">
+                  {t('about.frame3.addressLabel')}
                 </span>
                 <span
                   data-typewriter
@@ -443,43 +787,64 @@ const AboutSection = () => {
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-black/50" />
 
           <div className="relative z-10 flex items-center justify-center max-w-site mx-auto section-padding w-full">
-            <div className="text-center max-w-xl">
-              <div data-reveal className="flex items-center justify-center gap-3 mb-6">
-                <span className="block w-8 h-px bg-accent" />
-                <span className="font-display text-xs uppercase tracking-[0.25em] text-accent">
-                  Get in Touch
+            <div className="text-center max-w-2xl">
+              {/* Eyebrow — centered with lines on both sides */}
+              <div data-reveal-eyebrow className="flex items-center justify-center gap-3 mb-8">
+                <span data-eyebrow-line className="block w-10 h-px bg-accent origin-right" />
+                <span className="font-display text-sm font-semibold tracking-wide text-white/90">
+                  {t('about.frame4.eyebrow')}
                 </span>
-                <span className="block w-8 h-px bg-accent" />
+                <span data-eyebrow-line className="block w-10 h-px bg-accent origin-left" />
               </div>
 
-              <h3
-                data-reveal
-                className="font-display font-extrabold uppercase text-white leading-[0.92] mb-8"
-                style={{ fontSize: 'clamp(2rem, 4.5vw, 4rem)' }}
+              {/* Small label */}
+              <span
+                data-reveal-established
+                className="font-display text-sm font-medium tracking-wide text-white/80 block mb-3"
               >
-                Ready to<br />
-                <span className="text-accent">Work Together?</span>
-              </h3>
+                {t('about.frame4.readyTo')}
+              </span>
 
+              {/* Hero headline */}
+              <div className="overflow-hidden mb-3">
+                <h3
+                  data-reveal-year
+                  className="font-display font-extrabold uppercase text-white leading-[0.92]"
+                  style={{ fontSize: 'clamp(3rem, 8vw, 7rem)', letterSpacing: '-0.02em' }}
+                >
+                  {t('about.frame4.work')}
+                </h3>
+              </div>
+              <div className="overflow-hidden mb-4">
+                <h3
+                  data-reveal-year
+                  className="font-display font-extrabold uppercase text-accent leading-[0.92]"
+                  style={{ fontSize: 'clamp(3rem, 8vw, 7rem)', letterSpacing: '-0.02em' }}
+                >
+                  {t('about.frame4.together')}
+                </h3>
+              </div>
+
+              {/* Phone number — the star */}
               <a
-                data-reveal
+                data-reveal-date
                 href="tel:+4791248032"
-                className="font-display font-bold text-white hover:text-accent transition-colors duration-300 block mb-3"
+                className="font-display font-bold text-white/90 hover:text-accent transition-colors duration-300 block mb-3"
                 style={{ fontSize: 'clamp(1.6rem, 4vw, 3rem)' }}
               >
                 +47 912 48 032
               </a>
 
-              <p data-reveal className="font-body text-sm text-white/40 mb-10">
-                AK Anleggstjenester AS — Org. nr. 923 077 634
+              <p data-reveal className="font-body text-sm font-medium text-white/80 tracking-normal mb-10">
+                {t('about.frame4.orgInfo')}
               </p>
 
               <div data-reveal>
                 <button
                   onClick={() => scrollToTarget('contact')}
-                  className="font-display text-sm uppercase tracking-widest px-10 py-4 bg-accent text-white hover:bg-accent/90 transition-colors duration-300 cursor-pointer rounded-sm"
+                  className="font-display text-sm font-bold tracking-wide px-10 py-4 bg-accent text-white hover:bg-accent/90 transition-colors duration-300 cursor-pointer"
                 >
-                  Contact Us
+                  {t('about.frame4.contactUs')}
                 </button>
               </div>
             </div>

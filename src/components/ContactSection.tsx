@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useTranslation } from 'react-i18next';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -8,6 +9,21 @@ const ContactSection = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const [consent, setConsent] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [serviceOpen, setServiceOpen] = useState(false);
+  const [selectedService, setSelectedService] = useState('');
+  const serviceDropdownRef = useRef<HTMLDivElement>(null);
+  const { t } = useTranslation();
+
+  // Close service dropdown on outside click
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (serviceDropdownRef.current && !serviceDropdownRef.current.contains(e.target as Node)) {
+        setServiceOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -28,6 +44,14 @@ const ContactSection = () => {
     setSubmitted(true);
   };
 
+  const serviceOptions = [
+    { key: 'vehicleRental', label: t('contact.form.vehicleRental') },
+    { key: 'lightMotorVehicles', label: t('contact.form.lightMotorVehicles') },
+    { key: 'machineRental', label: t('contact.form.machineRental') },
+    { key: 'equipmentRental', label: t('contact.form.equipmentRental') },
+    { key: 'generalInquiry', label: t('contact.form.generalInquiry') },
+  ];
+
   return (
     <section id="contact" ref={sectionRef} className="section-spacing">
       <div className="max-w-site mx-auto section-padding">
@@ -36,8 +60,8 @@ const ContactSection = () => {
           <div className="lg:col-span-5 mb-12 lg:mb-0 reveal-item">
             <div className="flex items-center gap-3 mb-6">
               <span className="block w-8 h-px bg-primary" />
-              <span className="font-display text-xs uppercase tracking-[0.25em] text-primary">
-                Contact
+              <span className="font-display text-sm font-semibold tracking-wide text-primary">
+                {t('contact.label')}
               </span>
             </div>
 
@@ -45,26 +69,25 @@ const ContactSection = () => {
               className="font-display font-700 uppercase leading-[0.95] text-foreground mb-8"
               style={{ fontSize: 'clamp(2rem, 3.5vw, 3.5rem)' }}
             >
-              Get in Touch
+              {t('contact.heading')}
             </h2>
 
             <p className="font-body text-base text-secondary-foreground leading-relaxed mb-10 max-w-md">
-              Have a rental need or want to know more about our services? 
-              Reach out to us — we are happy to assist.
+              {t('contact.description')}
             </p>
 
             <div className="space-y-6">
               <div>
-                <span className="font-display text-xs uppercase tracking-[0.2em] text-muted-foreground block mb-2">
-                  Phone
+                <span className="font-display text-sm font-medium tracking-normal text-muted-foreground block mb-2">
+                  {t('contact.phone')}
                 </span>
                 <a href="tel:+4791248032" className="font-body text-lg text-foreground hover:text-primary transition-colors">
                   +47 912 48 032
                 </a>
               </div>
               <div>
-                <span className="font-display text-xs uppercase tracking-[0.2em] text-muted-foreground block mb-2">
-                  Address
+                <span className="font-display text-sm font-medium tracking-normal text-muted-foreground block mb-2">
+                  {t('contact.address')}
                 </span>
                 <p className="font-body text-base text-foreground">
                   Singusdalsveien 95<br />
@@ -72,8 +95,8 @@ const ContactSection = () => {
                 </p>
               </div>
               <div>
-                <span className="font-display text-xs uppercase tracking-[0.2em] text-muted-foreground block mb-2">
-                  Organization
+                <span className="font-display text-sm font-medium tracking-normal text-muted-foreground block mb-2">
+                  {t('contact.organization')}
                 </span>
                 <p className="font-body text-base text-foreground">
                   AK Anleggstjenester AS<br />
@@ -93,46 +116,88 @@ const ContactSection = () => {
                       <path d="M5 10l3 3 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   </div>
-                  <h3 className="font-display text-xl uppercase tracking-wide text-foreground mb-2">
-                    Message Sent
+                  <h3 className="font-display text-xl font-bold tracking-normal text-foreground mb-2">
+                    {t('contact.form.successTitle')}
                   </h3>
                   <p className="font-body text-sm text-secondary-foreground">
-                    Thank you for your inquiry. We will get back to you soon.
+                    {t('contact.form.successMessage')}
                   </p>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div>
-                    <label className="font-display text-xs uppercase tracking-[0.15em] text-muted-foreground block mb-2">
-                      Name
+                    <label className="font-display text-sm font-medium tracking-normal text-muted-foreground block mb-2">
+                      {t('contact.form.name')}
                     </label>
                     <input
                       type="text"
                       required
                       className="w-full bg-secondary border border-subtle px-4 py-3 font-body text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 transition-colors"
-                      placeholder="Your name"
+                      placeholder={t('contact.form.namePlaceholder')}
                     />
                   </div>
                   <div>
-                    <label className="font-display text-xs uppercase tracking-[0.15em] text-muted-foreground block mb-2">
-                      Phone or Email
+                    <label className="font-display text-sm font-medium tracking-normal text-muted-foreground block mb-2">
+                      {t('contact.form.phoneOrEmail')}
                     </label>
                     <input
                       type="text"
                       required
                       className="w-full bg-secondary border border-subtle px-4 py-3 font-body text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 transition-colors"
-                      placeholder="How can we reach you?"
+                      placeholder={t('contact.form.phoneOrEmailPlaceholder')}
                     />
                   </div>
+                  {/* Service select */}
                   <div>
-                    <label className="font-display text-xs uppercase tracking-[0.15em] text-muted-foreground block mb-2">
-                      Message
+                    <label className="font-display text-sm font-medium tracking-normal text-muted-foreground block mb-2">
+                      {t('contact.form.service')}
+                    </label>
+                    <div ref={serviceDropdownRef} className="relative">
+                      <button
+                        type="button"
+                        onClick={() => setServiceOpen(!serviceOpen)}
+                        className="w-full bg-secondary border border-subtle px-4 py-3 font-body text-sm text-left flex items-center justify-between transition-colors focus:outline-none focus:border-primary/50 cursor-pointer"
+                      >
+                        <span className={selectedService ? 'text-foreground' : 'text-muted-foreground'}>
+                          {selectedService || t('contact.form.selectService')}
+                        </span>
+                        <svg
+                          className={`w-4 h-4 text-muted-foreground transition-transform duration-200 ${serviceOpen ? 'rotate-180' : ''}`}
+                          fill="none" viewBox="0 0 16 16"
+                        >
+                          <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </button>
+                      {serviceOpen && (
+                        <div className="absolute top-full left-0 right-0 mt-1 bg-card border border-subtle z-20 py-1">
+                          {serviceOptions.map((option) => (
+                            <button
+                              key={option.key}
+                              type="button"
+                              onClick={() => { setSelectedService(option.label); setServiceOpen(false); }}
+                              className={`block w-full text-left px-4 py-2.5 font-body text-sm transition-all duration-200 cursor-pointer ${
+                                selectedService === option.label
+                                  ? 'bg-accent text-white'
+                                  : 'text-secondary-foreground hover:bg-accent hover:text-white'
+                              }`}
+                            >
+                              {option.label}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="font-display text-sm font-medium tracking-normal text-muted-foreground block mb-2">
+                      {t('contact.form.message')}
                     </label>
                     <textarea
                       required
                       rows={4}
                       className="w-full bg-secondary border border-subtle px-4 py-3 font-body text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 transition-colors resize-none"
-                      placeholder="Tell us about your rental needs"
+                      placeholder={t('contact.form.messagePlaceholder')}
                     />
                   </div>
 
@@ -159,22 +224,21 @@ const ContactSection = () => {
                         )}
                       </div>
                     </div>
-                    <span className="font-body text-xs text-muted-foreground leading-relaxed">
-                      I agree to be contacted regarding my inquiry and understand that my submitted 
-                      information will be used only for responding to this request.
+                    <span className="font-body text-sm font-medium text-muted-foreground leading-relaxed">
+                      {t('contact.form.consent')}
                     </span>
                   </label>
 
                   <button
                     type="submit"
                     disabled={!consent}
-                    className={`w-full font-display text-sm uppercase tracking-widest py-4 transition-all duration-300 ${
+                    className={`w-full font-display text-sm font-bold tracking-wide py-4 transition-all duration-300 ${
                       consent
                         ? 'bg-accent text-accent-foreground hover:bg-accent/90'
                         : 'bg-secondary text-muted-foreground cursor-not-allowed'
                     }`}
                   >
-                    Send Inquiry
+                    {t('contact.form.send')}
                   </button>
                 </form>
               )}

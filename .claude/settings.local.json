@@ -6,7 +6,18 @@
       "Bash(xargs grep:*)",
       "Bash(powershell -command \"\\(Get-ItemProperty -Path ''''HKCU:\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Themes\\\\Personalize'''' -ErrorAction SilentlyContinue\\).SystemUsesLightTheme\")",
       "mcp__nettsaga__pexels_search",
-      "mcp__nettsaga__pexels_download"
+      "mcp__nettsaga__pexels_download",
+      "mcp__nettsaga__list_assets",
+      "mcp__nettsaga__copy_assets",
+      "Bash(npm i:*)",
+      "Bash(grep -v \"^.*import\\\\|className\\\\|style\\\\|data-\\\\|ref=\\\\|src=\\\\|alt=\\\\|key=\\\\|onClick\\\\|onMouse\\\\|aria-\\\\|loading\\\\|/>\\\\|{/\\\\*\\\\|^\\\\s*//\")",
+      "Bash(grep -r loading=lazy /c/Programming/Nettsaga/ak-anleggstjenester-as/src --include=*.tsx)",
+      "Bash(grep -ri skip src/ --include=*.tsx -l)",
+      "Bash(grep -ri \"ErrorBoundary\\\\|error.boundary\" src/ --include=*.tsx -l)",
+      "Bash(grep -rn \"console\\\\.\\\\\\(log\\\\|warn\\\\\\)\" src/ --include=*.tsx --include=*.ts)",
+      "Bash(grep -rn \"useQuery\\\\|useMutation\" src/ --include=*.tsx --include=*.ts)",
+      "Bash(grep -rn recharts src/ --include=*.tsx --include=*.ts)",
+      "Bash(npm install:*)"
     ]
   }
 }

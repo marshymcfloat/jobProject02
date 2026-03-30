@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { gsap } from "gsap";
 import logo from "@/assets/logo.png";
 
@@ -18,6 +19,7 @@ import logo from "@/assets/logo.png";
  * All scroll-driven dissolve is handled by HeroSection's timeline.
  */
 const LogoIntro = () => {
+  const { t } = useTranslation();
   const streakRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLImageElement>(null);
   const shimmerRef = useRef<HTMLDivElement>(null);
@@ -222,7 +224,7 @@ const LogoIntro = () => {
                 letterSpacing: "0.04em",
               }}
             >
-              Premium Rental
+              {t("intro.premiumRental")}
             </span>
           </div>
           <div className="overflow-hidden">
@@ -234,7 +236,7 @@ const LogoIntro = () => {
                 letterSpacing: "0.04em",
               }}
             >
-              Fleet
+              {t("intro.fleet")}
             </span>
           </div>
         </div>
@@ -243,27 +245,11 @@ const LogoIntro = () => {
         <p
           ref={subtitleRef}
           data-logo-overlay-subtitle
-          className="font-body text-sm md:text-base lg:text-lg text-secondary-foreground tracking-[0.2em] uppercase text-center"
+          className="font-body text-sm md:text-base lg:text-lg text-white/90 tracking-wide text-center"
           style={{ opacity: 0 }}
         >
-          Vehicles, Machines &amp; Equipment — Drangedal, Telemark
+          {t("intro.subtitle")}
         </p>
-      </div>
-
-      {/* Scroll indicator */}
-      <div
-        ref={scrollHintRef}
-        data-logo-overlay-hint
-        className="absolute z-10 bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-muted-foreground"
-        style={{ opacity: 0 }}
-      >
-        <span className="font-body text-[10px] uppercase tracking-[0.3em]">
-          Scroll
-        </span>
-        <div
-          ref={scrollLineRef}
-          className="w-px h-8 bg-gradient-to-b from-muted-foreground to-transparent origin-top"
-        />
       </div>
     </div>
   );

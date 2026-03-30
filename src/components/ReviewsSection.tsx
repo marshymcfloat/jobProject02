@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Facebook, User, Star, Quote } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -34,6 +35,7 @@ const REVIEWS = [
 
 const ReviewsSection = () => {
   const sectionRef = useRef<HTMLElement>(null);
+  const { t } = useTranslation();
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -68,8 +70,8 @@ const ReviewsSection = () => {
             <div className="flex items-center gap-3 mb-5">
               <span className="block w-8 h-px bg-accent" />
               <Facebook className="w-4 h-4 text-accent" />
-              <span className="font-display text-xs uppercase tracking-[0.25em] text-accent">
-                Facebook Reviews
+              <span className="font-display text-sm font-semibold tracking-wide text-accent">
+                {t("reviews.label")}
               </span>
               <span className="hidden sm:block w-px h-3.5 bg-border" />
               <div className="hidden sm:flex items-center gap-0.5">
@@ -79,7 +81,7 @@ const ReviewsSection = () => {
                     className="w-3 h-3 fill-accent text-accent"
                   />
                 ))}
-                <span className="ml-1 font-body text-xs text-muted-foreground">
+                <span className="ml-1 font-body text-sm font-medium text-muted-foreground">
                   5.0
                 </span>
               </div>
@@ -88,7 +90,7 @@ const ReviewsSection = () => {
               className="font-display font-700 uppercase leading-[0.95] text-foreground"
               style={{ fontSize: "clamp(1.75rem, 3.5vw, 3rem)" }}
             >
-              Trusted By Our Customers
+              {t("reviews.heading")}
             </h2>
           </div>
 
@@ -96,9 +98,9 @@ const ReviewsSection = () => {
             href="https://web.facebook.com/starbilsalg/reviews"
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden sm:inline-flex items-center gap-2 font-display text-sm uppercase tracking-widest text-primary hover:text-foreground transition-colors duration-300"
+            className="hidden sm:inline-flex items-center gap-2 font-display text-sm font-semibold tracking-wide text-primary hover:text-foreground transition-colors duration-300"
           >
-            See All
+            {t("reviews.seeAll")}
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 14 14">
               <path
                 d="M5 2h7v7M12 2L2 12"
@@ -133,7 +135,7 @@ const ReviewsSection = () => {
                   <User className="w-3.5 h-3.5 text-muted-foreground" />
                 </div>
                 <div>
-                  <p className="font-display text-xs font-bold text-foreground leading-tight">
+                  <p className="font-display text-sm font-bold text-foreground leading-tight">
                     {review.name}
                   </p>
                   <div className="flex gap-px mt-0.5">
@@ -156,9 +158,9 @@ const ReviewsSection = () => {
             href="https://web.facebook.com/starbilsalg/reviews"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 font-display text-sm uppercase tracking-widest text-primary hover:text-foreground transition-colors duration-300"
+            className="inline-flex items-center gap-2 font-display text-sm font-semibold tracking-wide text-primary hover:text-foreground transition-colors duration-300"
           >
-            See All Reviews
+            {t("reviews.seeAllReviews")}
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 14 14">
               <path
                 d="M5 2h7v7M12 2L2 12"

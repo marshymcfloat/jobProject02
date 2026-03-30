@@ -1,17 +1,21 @@
+import { useTranslation } from "react-i18next";
+
 /**
  * Infinite scrolling marquee strip — light bg, orange-heavy accents.
  * Acts as a visual transition between hero and services.
  */
-const ITEMS = [
-  'Vehicle Rental',
-  'Light Motor Vehicles',
-  'Machine Rental',
-  'Equipment Rental',
-  'Construction Support',
-  'Project Logistics',
-];
 
 const MarqueeStrip = () => {
+  const { t } = useTranslation();
+
+  const ITEMS = [
+    t("marquee.vehicleRental"),
+    t("marquee.lightMotorVehicles"),
+    t("marquee.machineRental"),
+    t("marquee.equipmentRental"),
+    t("marquee.constructionSupport"),
+    t("marquee.projectLogistics"),
+  ];
   return (
     <div className="relative overflow-hidden bg-background py-5 lg:py-6">
       {/* Orange accent borders */}
@@ -28,7 +32,7 @@ const MarqueeStrip = () => {
                 <span className="font-display font-extrabold text-accent text-lg lg:text-xl shrink-0 mx-4 lg:mx-6">
                   /
                 </span>
-                <span className="font-display font-bold uppercase tracking-[0.12em] text-foreground/80 text-sm lg:text-base whitespace-nowrap">
+                <span className="font-display font-bold tracking-wide text-foreground/80 text-sm lg:text-base whitespace-nowrap">
                   {item}
                 </span>
               </div>

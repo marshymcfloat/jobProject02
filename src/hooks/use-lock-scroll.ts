@@ -27,7 +27,14 @@ export const useLockScroll = (isLocked: boolean) => {
 
 export const scrollToTarget = (targetId: string, offset = 100) => {
   const element = document.getElementById(targetId);
-  if (!element) return;
+
+  if (!element) {
+    // Element not in DOM — navigate to home with hash, scroll after mount
+    if (window.location.pathname !== '/') {
+      window.location.href = `/#${targetId}`;
+    }
+    return;
+  }
 
   const y = element.getBoundingClientRect().top + window.scrollY - offset;
 

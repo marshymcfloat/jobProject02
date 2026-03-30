@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { featuredCars, type Car } from '@/data/cars';
@@ -13,6 +14,7 @@ const TOTAL_CARS = featuredCars.length;
  * ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 const HeroSection = () => {
+  const { t } = useTranslation();
   const sectionRef = useRef<HTMLElement>(null);
   const imgContainerRefs = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -291,7 +293,7 @@ const HeroSection = () => {
                     letterSpacing: '0.04em',
                   }}
                 >
-                  Explore Our
+                  {t("hero.titleCard.exploreOur")}
                 </span>
               </div>
               {/* Line 2 */}
@@ -304,16 +306,16 @@ const HeroSection = () => {
                     letterSpacing: '0.04em',
                   }}
                 >
-                  Fleet
+                  {t("hero.titleCard.fleet")}
                 </span>
               </div>
               {/* Subtitle */}
               <p
                 data-title-sub
-                className="font-body text-sm md:text-base lg:text-lg text-secondary-foreground tracking-[0.2em] uppercase mt-5 lg:mt-6"
+                className="font-body text-sm md:text-base lg:text-lg text-white/90 tracking-wide mt-5 lg:mt-6"
                 style={{ opacity: 0 }}
               >
-                Handpicked vehicles, ready when you are
+                {t("hero.titleCard.subtitle")}
               </p>
             </div>
           </div>
@@ -331,11 +333,12 @@ const HeroSection = () => {
               onGoNext={goNext}
               onGoPrev={goPrev}
               touchXRef={touchX}
+              t={t}
             />
           ))}
 
           {/* Car progress indicator */}
-          <div className="absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-3">
+          <div className="absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-20 hidden lg:flex flex-col gap-3">
             {featuredCars.map((car, i) => (
               <div key={car.id} className="flex flex-col items-center gap-1.5">
                 <div
@@ -344,8 +347,8 @@ const HeroSection = () => {
                   }`}
                 />
                 <span
-                  className={`font-display text-[9px] uppercase tracking-widest transition-colors duration-300 ${
-                    i === activeCar ? 'text-accent' : 'text-muted-foreground/40'
+                  className={`font-display text-sm font-medium tracking-wide transition-colors duration-300 ${
+                    i === activeCar ? 'text-white/90' : 'text-white/80'
                   }`}
                 >
                   {String(i + 1).padStart(2, '0')}
@@ -542,6 +545,7 @@ interface CarPanelProps {
   onGoNext: (carIdx: number, total: number) => void;
   onGoPrev: (carIdx: number, total: number) => void;
   touchXRef: React.MutableRefObject<number>;
+  t: (key: string) => string;
 }
 
 function CarPanel({
@@ -554,6 +558,7 @@ function CarPanel({
   onGoNext,
   onGoPrev,
   touchXRef,
+  t,
 }: CarPanelProps) {
   const images = car.images;
 
@@ -576,15 +581,12 @@ function CarPanel({
         <div
           data-car={carIdx}
           data-anim="brand"
-          className="absolute pointer-events-none select-none z-0 flex items-center justify-center"
+          className="absolute pointer-events-none select-none z-[1] flex items-center justify-center
+            right-4 bottom-28 w-[120px] h-[120px]
+            lg:right-auto lg:bottom-auto lg:left-[clamp(0.5rem,2vw,2rem)] lg:top-1/2 lg:-translate-y-1/2 lg:w-[clamp(180px,28vw,380px)] lg:h-[clamp(180px,28vw,380px)]"
           style={{
             opacity: 0,
             mixBlendMode: 'screen',
-            left: 'clamp(0.5rem, 2vw, 2rem)',
-            top: '50%',
-            transform: 'translateY(-50%)',
-            width: 'clamp(180px, 28vw, 380px)',
-            height: 'clamp(180px, 28vw, 380px)',
           }}
         >
           <img
@@ -595,6 +597,7 @@ function CarPanel({
               filter: car.logoInvert ? 'invert(1)' : 'none',
             }}
             draggable={false}
+            loading="lazy"
           />
         </div>
       )}
@@ -605,59 +608,63 @@ function CarPanel({
           isActive ? '' : 'pointer-events-none'
         }`}
       >
-        <div className="max-w-site mx-auto section-padding w-full pt-28 lg:pt-36 pb-12 lg:pb-16">
-          <div className="grid lg:grid-cols-[1fr_1.6fr] gap-8 lg:gap-14 items-center">
+        <div className="max-w-site mx-auto section-padding w-full pt-16 lg:pt-36 pb-6 lg:pb-16">
+          <div className="grid lg:grid-cols-[1fr_1.6fr] gap-4 lg:gap-14 items-center">
             {/* ── Left: car info ── */}
             <div className="order-2 lg:order-1">
               <div data-car={carIdx} data-anim="info-top">
-                <div className="mb-4 flex items-center gap-3">
+                {/* "Featured Vehicle" label — hidden on mobile */}
+                <div className="hidden lg:flex mb-4 items-center gap-3">
                   <span className="block w-8 h-px bg-primary" />
-                  <span className="font-display text-xs uppercase tracking-[0.25em] text-primary">
-                    Featured Vehicle
+                  <span className="font-display text-sm font-medium tracking-wide text-white/90">
+                    {t("hero.featuredVehicle")}
                   </span>
                 </div>
                 <h2
-                  className="font-display font-bold uppercase leading-[0.92] text-foreground mb-3"
-                  style={{ fontSize: 'clamp(2.2rem, 4.5vw, 4.5rem)' }}
+                  className="font-display font-bold uppercase leading-[0.92] text-foreground mb-2 lg:mb-3"
+                  style={{ fontSize: 'clamp(1.6rem, 4.5vw, 4.5rem)' }}
                 >
                   {car.model}
                 </h2>
-                <div className="flex items-center gap-3 mb-5">
+                {/* "Available for Rent" — hidden on mobile */}
+                <div className="hidden lg:flex items-center gap-3 mb-5">
                   <span className="block w-6 h-px bg-border" />
-                  <span className="font-display text-sm uppercase tracking-[0.2em] text-muted-foreground">
-                    Available for Rent
+                  <span className="font-display text-sm font-medium tracking-wide text-white/80">
+                    {t("hero.availableForRent")}
                   </span>
                 </div>
               </div>
 
               <div data-car={carIdx} data-anim="info-bottom">
-                <p className="font-body text-base text-secondary-foreground max-w-md leading-relaxed mb-8">
-                  {car.tagline}
+                {/* Tagline — hidden on mobile */}
+                <p className="hidden lg:block font-body text-base text-secondary-foreground max-w-md leading-relaxed mb-8">
+                  {t(car.tagline)}
                 </p>
-                <div className="flex gap-6 mb-8">
+                {/* Specs — compact on mobile */}
+                <div className="flex gap-4 lg:gap-6 mb-4 lg:mb-8">
                   {car.specs.map((spec) => (
                     <div key={spec.label} className="text-center">
-                      <div className="font-display text-2xl lg:text-3xl font-bold text-foreground leading-none">
+                      <div className="font-display text-lg lg:text-3xl font-bold text-foreground leading-none">
                         {spec.value}
                       </div>
-                      <div className="font-body text-[11px] uppercase tracking-[0.15em] text-muted-foreground mt-1">
-                        {spec.label}
+                      <div className="font-body text-sm font-medium tracking-normal text-white/80 mt-0.5 lg:mt-1">
+                        {t(spec.label)}
                       </div>
                     </div>
                   ))}
                 </div>
-                <div className="flex flex-wrap gap-3">
+                <div className="flex flex-wrap gap-2 lg:gap-3">
                   <button
                     onClick={() => scrollToTarget('contact')}
-                    className="font-display text-sm uppercase tracking-widest px-8 py-3.5 bg-accent text-accent-foreground hover:bg-accent/90 transition-colors duration-300 cursor-pointer"
+                    className="font-display text-sm font-bold tracking-wide px-5 lg:px-8 py-2.5 lg:py-3.5 bg-accent text-accent-foreground hover:bg-accent/90 transition-colors duration-300 cursor-pointer"
                   >
-                    Request a Quote
+                    {t("hero.requestQuote")}
                   </button>
                   <button
                     onClick={() => scrollToTarget('services')}
-                    className="font-display text-sm uppercase tracking-widest px-8 py-3.5 border border-subtle text-secondary-foreground hover:text-foreground hover:border-foreground/20 transition-all duration-300 cursor-pointer"
+                    className="font-display text-sm font-bold tracking-wide px-5 lg:px-8 py-2.5 lg:py-3.5 bg-white/20 backdrop-blur-sm text-white border border-white/30 rounded-lg hover:bg-white/30 transition-all duration-300 cursor-pointer"
                   >
-                    View Fleet
+                    {t("hero.viewFleet")}
                   </button>
                 </div>
               </div>
@@ -669,7 +676,7 @@ function CarPanel({
                 <div
                   data-car={carIdx}
                   data-anim="glow"
-                  className="absolute -inset-8 lg:-inset-12 rounded-lg blur-3xl pointer-events-none"
+                  className="absolute -inset-4 lg:-inset-12 rounded-lg blur-3xl pointer-events-none"
                   style={{
                     background: `radial-gradient(ellipse at center, hsl(${car.accent} / 0.35), transparent 70%)`,
                     opacity: 0,
@@ -705,7 +712,7 @@ function CarPanel({
                     ))}
                   </div>
 
-                  {/* Vignette overlay — darkens edges, hides messy backgrounds */}
+                  {/* Vignette overlay */}
                   <div
                     className="absolute inset-0 pointer-events-none z-[1]"
                     style={{
@@ -713,7 +720,7 @@ function CarPanel({
                     }}
                   />
 
-                  {/* Bottom color wash — subtle accent-tinted gradient */}
+                  {/* Bottom color wash */}
                   <div
                     className="absolute inset-0 pointer-events-none z-[1]"
                     style={{
@@ -721,10 +728,11 @@ function CarPanel({
                     }}
                   />
 
+                  {/* Nav arrows — desktop only */}
                   <button
                     onClick={() => onGoPrev(carIdx, images.length)}
                     className="hidden lg:flex absolute left-3 top-1/2 -translate-y-1/2 z-[2] w-10 h-10 items-center justify-center bg-background/60 backdrop-blur-sm border border-subtle text-foreground/80 hover:text-foreground hover:bg-background/80 transition-colors duration-200 cursor-pointer"
-                    aria-label="Previous image"
+                    aria-label={t("a11y.previousImage")}
                   >
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
                       <path d="M10 12L6 8L10 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -733,23 +741,25 @@ function CarPanel({
                   <button
                     onClick={() => onGoNext(carIdx, images.length)}
                     className="hidden lg:flex absolute right-3 top-1/2 -translate-y-1/2 z-[2] w-10 h-10 items-center justify-center bg-background/60 backdrop-blur-sm border border-subtle text-foreground/80 hover:text-foreground hover:bg-background/80 transition-colors duration-200 cursor-pointer"
-                    aria-label="Next image"
+                    aria-label={t("a11y.nextImage")}
                   >
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
                       <path d="M6 12L10 8L6 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   </button>
 
-                  <div className="absolute bottom-3 right-3 z-[2] font-display text-xs uppercase tracking-[0.15em] text-foreground/70 bg-background/50 backdrop-blur-sm px-3 py-1.5">
+                  {/* Image counter */}
+                  <div className="absolute bottom-2 right-2 lg:bottom-3 lg:right-3 z-[2] font-display text-sm font-medium tracking-normal text-white/80 bg-background/50 backdrop-blur-sm px-2 py-1 lg:px-3 lg:py-1.5">
                     {String(galleryIndex + 1).padStart(2, '0')}&nbsp;/&nbsp;
                     {String(images.length).padStart(2, '0')}
                   </div>
                 </div>
 
+                {/* Gallery dots — hidden on mobile (swipe is enough) */}
                 <div
                   data-car={carIdx}
                   data-anim="dots"
-                  className="flex items-center justify-center gap-2 mt-4"
+                  className="hidden lg:flex items-center justify-center gap-2 mt-4"
                 >
                   {images.map((_, i) => (
                     <button

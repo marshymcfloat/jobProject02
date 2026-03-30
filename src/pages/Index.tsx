@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
+import { usePageSEO } from '@/hooks/use-page-seo';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { setLenisInstance } from '@/hooks/use-lock-scroll';
+import { setLenisInstance, scrollToTarget } from '@/hooks/use-lock-scroll';
 import Header from '@/components/Header';
 import MobileNavSheet from '@/components/MobileNavSheet';
 import HeroCinematic from '@/components/HeroCinematic';
@@ -19,6 +20,7 @@ import MarqueeStrip from '@/components/MarqueeStrip';
 gsap.registerPlugin(ScrollTrigger);
 
 const Index = () => {
+  usePageSEO("seo.homeTitle", "seo.homeDesc");
   const [navSheetOpen, setNavSheetOpen] = useState(false);
   const lenisRef = useRef<Lenis | null>(null);
 
@@ -39,6 +41,16 @@ const Index = () => {
       lenis.raf(time * 1000);
     });
     gsap.ticker.lagSmoothing(0);
+
+    // Handle hash in URL — scroll to section after mount
+    const hash = window.location.hash.replace('#', '');
+    if (hash) {
+      // Delay to let ScrollTrigger pins and Lenis settle
+      setTimeout(() => {
+        scrollToTarget(hash);
+        history.replaceState(null, '', window.location.pathname);
+      }, 500);
+    }
 
     return () => {
       lenis.destroy();

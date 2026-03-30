@@ -8,7 +8,8 @@ import {
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
-import { scrollToTarget } from "@/hooks/use-lock-scroll";
+import { scrollToTarget, getLenisInstance } from "@/hooks/use-lock-scroll";
+import { useTranslation } from "react-i18next";
 
 import car1a from "@/assets/cars/car1-a.jpg";
 import car2a from "@/assets/cars/car2-a.jpg";
@@ -16,45 +17,6 @@ import car3a from "@/assets/cars/car3-b.jpg";
 import car4a from "@/assets/cars/car4-a.jpg";
 
 gsap.registerPlugin(ScrollTrigger);
-
-const SERVICES = [
-  {
-    id: "service-vehicle",
-    index: "01",
-    title: "Vehicle Rental",
-    subtitle: "Transport for work",
-    description:
-      "Flexible rental of vehicles for practical work-related transport needs. Access the right vehicle when you need it for projects, site logistics, or temporary operations.",
-    image: car1a,
-  },
-  {
-    id: "service-light-vehicle",
-    index: "02",
-    title: "Light Motor Vehicles",
-    subtitle: "Cars & light vehicles",
-    description:
-      "Rental of cars and other light motor vehicles for day-to-day work and temporary project needs. Practical, straightforward access without long-term commitments.",
-    image: car2a,
-  },
-  {
-    id: "service-machine",
-    index: "03",
-    title: "Machine Rental",
-    subtitle: "Construction machines",
-    description:
-      "Access to machines for construction-related work when extra capacity is needed. Reliable equipment to support contractors and construction teams.",
-    image: car3a,
-  },
-  {
-    id: "service-equipment",
-    index: "04",
-    title: "Equipment Rental",
-    subtitle: "Supporting equipment",
-    description:
-      "Rental of supporting equipment for site work and short-term project needs. From essential tools to specialized gear for the job at hand.",
-    image: car4a,
-  },
-];
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
  * Cursor-tracking spotlight (warm orange glow)
@@ -139,6 +101,42 @@ const ServicesSection = () => {
   const triggerRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const spotlight = useSpotlightHover();
   const [openItem, setOpenItem] = useState("");
+  const { t } = useTranslation();
+
+  const SERVICES = [
+    {
+      id: "service-vehicle",
+      index: "01",
+      title: t("services.vehicleRental"),
+      subtitle: t("services.vehicleRentalSub"),
+      description: t("services.vehicleRentalDesc"),
+      image: car1a,
+    },
+    {
+      id: "service-light-vehicle",
+      index: "02",
+      title: t("services.lightMotorVehicles"),
+      subtitle: t("services.lightMotorVehiclesSub"),
+      description: t("services.lightMotorVehiclesDesc"),
+      image: car2a,
+    },
+    {
+      id: "service-machine",
+      index: "03",
+      title: t("services.machineRental"),
+      subtitle: t("services.machineRentalSub"),
+      description: t("services.machineRentalDesc"),
+      image: car3a,
+    },
+    {
+      id: "service-equipment",
+      index: "04",
+      title: t("services.equipmentRental"),
+      subtitle: t("services.equipmentRentalSub"),
+      description: t("services.equipmentRentalDesc"),
+      image: car4a,
+    },
+  ];
 
   // Scroll-triggered stagger reveal
   useEffect(() => {
@@ -202,6 +200,33 @@ const ServicesSection = () => {
     );
   }, []);
 
+  // Listen for external "open this service" events from Header dropdown
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const serviceId = (e as CustomEvent).detail;
+      setOpenItem(serviceId);
+      requestAnimationFrame(() => {
+        animateImageIn(serviceId);
+        // Center the service item in viewport after accordion opens
+        setTimeout(() => {
+          const trigger = triggerRefs.current.get(serviceId);
+          if (trigger) {
+            const rect = trigger.getBoundingClientRect();
+            const targetY = window.scrollY + rect.top - window.innerHeight / 2 + rect.height / 2;
+            const lenis = getLenisInstance();
+            if (lenis) {
+              lenis.scrollTo(targetY, { duration: 1.2 });
+            } else {
+              window.scrollTo({ top: targetY, behavior: 'smooth' });
+            }
+          }
+        }, 100);
+      });
+    };
+    window.addEventListener('open-service', handler);
+    return () => window.removeEventListener('open-service', handler);
+  }, [animateImageIn]);
+
   const setImageRef = useCallback(
     (id: string, node: HTMLDivElement | null) => {
       if (node) imageRefs.current.set(id, node);
@@ -229,19 +254,18 @@ const ServicesSection = () => {
         <div className="reveal-item mb-16 lg:mb-24">
           <div className="flex items-center gap-3 mb-6">
             <span className="block w-8 h-px bg-accent" />
-            <span className="font-display text-xs uppercase tracking-[0.25em] text-accent">
-              Our Services
+            <span className="font-display text-sm font-semibold tracking-wide text-accent">
+              {t("services.label")}
             </span>
           </div>
           <h2
             className="font-display font-bold uppercase leading-[0.95] text-foreground mb-6"
             style={{ fontSize: "clamp(2rem, 4vw, 4rem)" }}
           >
-            What We Provide
+            {t("services.heading")}
           </h2>
           <p className="font-body text-base text-secondary-foreground max-w-xl leading-relaxed">
-            Practical rental solutions for construction-related work. Vehicles,
-            machines, and equipment — available when you need them.
+            {t("services.description")}
           </p>
         </div>
 
@@ -249,7 +273,7 @@ const ServicesSection = () => {
         <AccordionPrimitive.Root
           type="single"
           collapsible
-          defaultValue=""
+          value={openItem}
           className="reveal-item"
           onValueChange={(value) => {
             setOpenItem(value || "");
@@ -302,7 +326,7 @@ const ServicesSection = () => {
                     >
                       {service.title}
                     </span>
-                    <span className="block font-body text-xs text-muted-foreground mt-1 transition-colors duration-300 group-hover:text-foreground/50">
+                    <span className="block font-body text-sm font-medium text-muted-foreground mt-1 transition-colors duration-300 group-hover:text-foreground/50">
                       {service.subtitle}
                     </span>
                   </div>
@@ -328,11 +352,16 @@ const ServicesSection = () => {
 
               {/* Expanded content — image card with overlay */}
               <AccordionPrimitive.Content className="overflow-hidden data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up">
-                <div className="pt-2 pb-6 lg:pb-8 pl-12 lg:pl-[4.5rem]">
+                <div
+                  ref={(node) => setImageRef(service.id, node)}
+                  className="pt-2 pb-6 lg:pb-8 pl-4 lg:pl-[4.5rem]"
+                >
+                  {/* ── Mobile: stacked layout (image + text below) ── */}
+                  {/* ── Desktop: cinematic overlay layout ── */}
+
+                  {/* Image */}
                   <div
-                    ref={(node) => setImageRef(service.id, node)}
-                    className="relative rounded-sm overflow-hidden shadow-lg"
-                    style={{ aspectRatio: "21/9" }}
+                    className="relative rounded-sm overflow-hidden shadow-lg aspect-[4/3] lg:aspect-[21/9]"
                   >
                     <img
                       src={service.image}
@@ -341,6 +370,7 @@ const ServicesSection = () => {
                       style={{
                         filter: "brightness(0.92) contrast(1.08) saturate(0.85)",
                       }}
+                      loading="lazy"
                     />
 
                     {/* Vignette */}
@@ -352,25 +382,25 @@ const ServicesSection = () => {
                       }}
                     />
 
-                    {/* Bottom gradient */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[hsl(210_12%_7%/0.85)] via-[hsl(210_12%_7%/0.3)] to-transparent" />
+                    {/* Bottom gradient — desktop only */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[hsl(210_12%_7%/0.85)] via-[hsl(210_12%_7%/0.3)] to-transparent hidden lg:block" />
 
-                    {/* Text overlay */}
-                    <div className="absolute inset-x-0 bottom-0 p-5 lg:p-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+                    {/* Desktop text overlay */}
+                    <div className="absolute inset-x-0 bottom-0 p-5 lg:p-8 hidden lg:flex flex-row items-end justify-between gap-4">
                       <div className="max-w-lg">
-                        <span className="font-display text-xs uppercase tracking-[0.2em] text-accent mb-2 block">
+                        <span className="font-display text-sm font-semibold tracking-wide text-accent mb-2 block">
                           {service.subtitle}
                         </span>
-                        <p className="font-body text-sm lg:text-base text-white/85 leading-relaxed">
+                        <p className="font-body text-base text-white/85 leading-relaxed">
                           {service.description}
                         </p>
                       </div>
 
                       <button
                         onClick={() => scrollToTarget("contact")}
-                        className="shrink-0 inline-flex items-center gap-2 font-display text-sm uppercase tracking-widest px-5 py-2.5 bg-accent text-white hover:bg-accent/90 transition-colors duration-300 cursor-pointer rounded-sm"
+                        className="shrink-0 inline-flex items-center gap-2 font-display text-sm font-bold tracking-wide px-5 py-2.5 bg-accent text-white hover:bg-accent/90 transition-colors duration-300 cursor-pointer rounded-sm"
                       >
-                        <span>Inquire</span>
+                        <span>{t("services.inquire")}</span>
                         <svg
                           className="w-4 h-4"
                           fill="none"
@@ -387,10 +417,26 @@ const ServicesSection = () => {
                       </button>
                     </div>
 
-                    {/* Corner badge */}
-                    <div className="absolute top-4 right-4 font-display text-xs uppercase tracking-[0.2em] text-white/60 bg-black/40 backdrop-blur-sm px-3 py-1.5 rounded-sm">
+                    {/* Corner badge — desktop only */}
+                    <div className="absolute top-4 right-4 font-display text-sm font-medium tracking-normal text-white/80 bg-black/40 backdrop-blur-sm px-3 py-1.5 rounded-sm hidden lg:block">
                       {service.index} / {String(SERVICES.length).padStart(2, "0")}
                     </div>
+                  </div>
+
+                  {/* Mobile: text + CTA below image */}
+                  <div className="lg:hidden mt-4">
+                    <p className="font-body text-sm text-secondary-foreground leading-relaxed mb-4">
+                      {service.description}
+                    </p>
+                    <button
+                      onClick={() => scrollToTarget("contact")}
+                      className="inline-flex items-center gap-2 font-display text-sm font-bold tracking-wide px-5 py-2.5 bg-accent text-white hover:bg-accent/90 transition-colors duration-300 cursor-pointer"
+                    >
+                      <span>{t("services.inquire")}</span>
+                      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 16 16">
+                        <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </button>
                   </div>
                 </div>
               </AccordionPrimitive.Content>

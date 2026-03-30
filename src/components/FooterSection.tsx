@@ -1,86 +1,123 @@
-import logo from '@/assets/logo.png';
-import { scrollToTarget } from '@/hooks/use-lock-scroll';
+import { useTranslation } from "react-i18next";
+import logo from "@/assets/logo.png";
+import { scrollToTarget } from "@/hooks/use-lock-scroll";
 
 const NAV_LINKS = [
-  { label: 'Home', target: 'hero' },
-  { label: 'Services', target: 'services' },
-  { label: 'About', target: 'about' },
-  { label: 'Gallery', target: 'gallery' },
-  { label: 'Contact', target: 'contact' },
+  { key: "nav.home", target: "hero" },
+  { key: "nav.services", target: "services" },
+  { key: "nav.about", target: "about" },
+  { key: "nav.gallery", target: "gallery" },
+  { key: "nav.contact", target: "contact" },
 ];
 
 const FooterSection = () => {
+  const { t } = useTranslation();
+
   return (
-    <footer className="section-spacing border-t border-subtle">
+    <footer className="relative overflow-hidden border-t border-subtle">
       <div className="max-w-site mx-auto section-padding">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12 mb-16">
-          {/* Col 1 — Brand */}
-          <div className="md:col-span-2 lg:col-span-1">
-            <div className="flex items-center gap-3 mb-5">
-              <img src={logo} alt="AK Anleggstjenester" className="h-10 w-auto" />
-              <span className="font-display text-lg font-bold uppercase tracking-[0.08em] text-foreground leading-tight text-left">
-                AK<br />
-                <span className="text-xs font-semibold tracking-[0.15em] text-accent">Anleggstjenester AS</span>
-              </span>
+        {/* ── Desktop: Split layout | Mobile: Compact stacked ── */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1px_1fr] gap-0">
+          {/* ── Left: Brand hero ── */}
+          <div className="flex flex-col justify-center py-8 lg:py-20 lg:pr-16">
+            {/* Mobile: compact row | Desktop: stacked */}
+            <div className="flex items-center gap-3 lg:block mb-4 lg:mb-6">
+              <img src={logo} alt="AK Anleggstjenester" className="h-12 lg:h-28 w-auto lg:mb-6" loading="lazy" />
+              <div className="lg:block">
+                <span className="font-display font-bold uppercase tracking-normal text-foreground leading-tight block text-base lg:text-left"
+                  style={{ fontSize: 'clamp(1.1rem, 2.5vw, 2rem)' }}>
+                  AK
+                </span>
+                <span className="font-display text-sm font-semibold tracking-wide text-accent">
+                  Anleggstjenester AS
+                </span>
+              </div>
             </div>
-            <p className="font-body text-sm text-secondary-foreground leading-relaxed max-w-xs">
-              AK Anleggstjenester AS provides rental of vehicles, machines, and equipment 
-              for construction-related work from Drangedal, Telemark.
+            <p className="hidden lg:block font-body text-base text-secondary-foreground leading-relaxed max-w-md mb-8">
+              {t("footer.description")}
             </p>
+            <a
+              href="tel:+4791248032"
+              className="font-display font-bold text-foreground hover:text-accent transition-colors duration-300 self-start text-lg lg:text-3xl"
+            >
+              +47 912 48 032
+            </a>
           </div>
 
-          {/* Col 2 — Navigation */}
-          <div>
-            <h4 className="font-display text-xs uppercase tracking-[0.2em] text-accent mb-4">
-              Navigation
-            </h4>
-            <nav className="space-y-3">
-              {NAV_LINKS.map((link) => (
-                <button
-                  key={link.label}
-                  onClick={() => scrollToTarget(link.target)}
-                  className="block font-body text-sm text-secondary-foreground hover:text-foreground transition-colors"
-                >
-                  {link.label}
-                </button>
-              ))}
-            </nav>
-          </div>
+          {/* ── Vertical divider (desktop) ── */}
+          <div className="hidden lg:block bg-gradient-to-b from-transparent via-accent/30 to-transparent" />
 
-          {/* Col 3 — Contact */}
-          <div>
-            <h4 className="font-display text-xs uppercase tracking-[0.2em] text-accent mb-4">
-              Contact
-            </h4>
-            <div className="space-y-3 font-body text-sm text-secondary-foreground">
-              <a href="tel:+4791248032" className="block hover:text-foreground transition-colors">
-                +47 912 48 032
-              </a>
-              <p>
-                Singusdalsveien 95<br />
-                3750 Drangedal
-              </p>
+          {/* ── Horizontal divider (mobile) ── */}
+          <div className="lg:hidden h-px bg-gradient-to-r from-transparent via-accent/30 to-transparent" />
+
+          {/* ── Right: Nav + Details ── */}
+          {/* Mobile: compact grid | Desktop: stacked with spacing */}
+          <div className="py-6 lg:py-20 lg:pl-16">
+            <div className="grid grid-cols-2 gap-6 lg:grid-cols-1 lg:gap-0">
+              {/* Navigation */}
+              <div className="lg:mb-10">
+                <span className="font-display text-sm font-semibold tracking-wide text-accent block mb-3 lg:mb-5">
+                  {t("footer.navigation")}
+                </span>
+                <nav className="flex flex-col lg:flex-row lg:flex-wrap gap-2 lg:gap-x-6 lg:gap-y-3">
+                  {NAV_LINKS.map((link) => (
+                    <button
+                      key={link.key}
+                      onClick={() => scrollToTarget(link.target)}
+                      className="font-display text-sm font-medium tracking-wide text-secondary-foreground hover:text-accent transition-colors duration-300 cursor-pointer text-left"
+                    >
+                      {t(link.key)}
+                    </button>
+                  ))}
+                </nav>
+              </div>
+
+              {/* Address + Org combined on mobile */}
+              <div>
+                <span className="font-display text-sm font-semibold tracking-wide text-accent block mb-3">
+                  {t("footer.location")}
+                </span>
+                <p className="font-body text-sm font-medium text-foreground leading-relaxed">
+                  Singusdalsveien 95
+                </p>
+                <p className="font-body text-sm font-medium text-secondary-foreground mb-3 lg:mb-0">
+                  3750 Drangedal
+                </p>
+
+                {/* Org — inline on mobile, separate block on desktop */}
+                <div className="lg:hidden mt-3">
+                  <p className="font-body text-sm font-medium text-muted-foreground">
+                    Org. nr. 923 077 634
+                  </p>
+                </div>
+              </div>
+
+              {/* Organization — desktop only as separate block */}
+              <div className="hidden lg:block">
+                <span className="font-display text-sm font-semibold tracking-wide text-accent block mb-3">
+                  {t("footer.organization")}
+                </span>
+                <p className="font-body text-sm text-foreground">
+                  AK Anleggstjenester AS
+                </p>
+                <p className="font-body text-sm text-muted-foreground">
+                  Org. nr. 923 077 634 — {t("footer.orgType")}
+                </p>
+              </div>
             </div>
-          </div>
-
-          {/* Col 4 — Social (icons only, none verified) */}
-          <div>
-            <h4 className="font-display text-xs uppercase tracking-[0.2em] text-accent mb-4">
-              Follow
-            </h4>
-            <p className="font-body text-xs text-muted-foreground">
-              No verified social media profiles available.
-            </p>
           </div>
         </div>
 
-        {/* Bottom bar */}
-        <div className="pt-6 border-t border-subtle flex flex-col md:flex-row items-center justify-between gap-3 text-center md:text-left">
-          <span className="font-body text-xs text-muted-foreground">
-            © 2026 AK Anleggstjenester AS
+        {/* ── Full-width accent divider ── */}
+        <div className="h-px bg-gradient-to-r from-transparent via-accent/40 to-transparent mb-4 lg:mb-6" />
+
+        {/* ── Copyright bar ── */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 pb-4 lg:pb-6 text-center sm:text-left">
+          <span className="font-body text-sm font-medium text-muted-foreground">
+            {t("footer.copyright")}
           </span>
-          <span className="font-body text-xs text-muted-foreground">
-            Org. nr. 923 077 634
+          <span className="font-body text-sm font-medium text-muted-foreground">
+            {t("footer.region")}
           </span>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useTranslation } from 'react-i18next';
 import Lightbox from './Lightbox';
 
 import wheelRim from '@/assets/gallery/wheel-rim.jpg';
@@ -37,19 +38,6 @@ gsap.registerPlugin(ScrollTrigger);
  * Mobile: 2 cols, simpler spans
  */
 
-const GALLERY_ITEMS = [
-  { src: moodyRoad, alt: 'Moody road through forest', label: 'The Journey' },
-  { src: wheelRim, alt: 'Modern black wheel rim', label: 'Precision' },
-  { src: carInteriorNight, alt: 'Luxury car interior at night', label: 'Ambiance' },
-  { src: excavator, alt: 'Yellow excavator at construction site', label: 'Machinery' },
-  { src: rimCloseup, alt: 'Rim detail close-up', label: 'Detail' },
-  { src: vintageGrille, alt: 'Classic Mercedes grille', label: 'Heritage' },
-  { src: mirrorRain, alt: 'Side mirror with rain and warm light', label: 'Atmosphere' },
-  { src: evCharging, alt: 'Electric vehicle charging', label: 'Electric' },
-  { src: steeringDrive, alt: 'Hand on steering wheel, open road', label: 'Drive' },
-  { src: interiorLuxury, alt: 'BMW luxury dashboard', label: 'Craftsmanship' },
-];
-
 /*
  * Each cell: [colStart, colSpan, rowStart, rowSpan] for the 4-col desktop grid.
  * Total: 4 cols x 5 rows = 20 cells, all filled.
@@ -78,6 +66,20 @@ const MOBILE_SPANS: Record<number, string> = {
 const GallerySection = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const { t } = useTranslation();
+
+  const GALLERY_ITEMS = [
+    { src: moodyRoad, alt: t('gallery.alt.moodyRoad'), label: t('gallery.theJourney') },
+    { src: wheelRim, alt: t('gallery.alt.wheelRim'), label: t('gallery.precision') },
+    { src: carInteriorNight, alt: t('gallery.alt.carInteriorNight'), label: t('gallery.ambiance') },
+    { src: excavator, alt: t('gallery.alt.excavator'), label: t('gallery.machinery') },
+    { src: rimCloseup, alt: t('gallery.alt.rimCloseup'), label: t('gallery.detail') },
+    { src: vintageGrille, alt: t('gallery.alt.vintageGrille'), label: t('gallery.heritage') },
+    { src: mirrorRain, alt: t('gallery.alt.mirrorRain'), label: t('gallery.atmosphere') },
+    { src: evCharging, alt: t('gallery.alt.evCharging'), label: t('gallery.electric') },
+    { src: steeringDrive, alt: t('gallery.alt.steeringDrive'), label: t('gallery.drive') },
+    { src: interiorLuxury, alt: t('gallery.alt.interiorLuxury'), label: t('gallery.craftsmanship') },
+  ];
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -105,15 +107,15 @@ const GallerySection = () => {
           {/* Header */}
           <div className="flex items-center gap-3 mb-6">
             <span className="block w-8 h-px bg-accent" />
-            <span className="font-display text-xs uppercase tracking-[0.25em] text-accent">
-              Gallery
+            <span className="font-display text-sm font-semibold tracking-wide text-accent">
+              {t('gallery.label')}
             </span>
           </div>
           <h2
             className="font-display font-bold uppercase leading-[0.95] text-foreground mb-12 lg:mb-16"
             style={{ fontSize: 'clamp(2rem, 3.5vw, 3.5rem)' }}
           >
-            Our Work
+            {t('gallery.heading')}
           </h2>
 
           {/* ── Desktop bento (md+) ── */}
@@ -176,7 +178,7 @@ const GallerySection = () => {
 export default GallerySection;
 
 /* ── Shared image cell render ── */
-function GalleryImage({ item, index }: { item: typeof GALLERY_ITEMS[number]; index: number }) {
+function GalleryImage({ item, index }: { item: { src: string; alt: string; label: string }; index: number }) {
   return (
     <>
       <img
@@ -191,10 +193,10 @@ function GalleryImage({ item, index }: { item: typeof GALLERY_ITEMS[number]; ind
       {/* Bottom label */}
       <div className="absolute inset-x-0 bottom-0 p-3 lg:p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out">
         <div className="flex items-center justify-between">
-          <span className="font-display text-xs uppercase tracking-[0.2em] text-white">
+          <span className="font-display text-sm font-medium tracking-wide text-white">
             {item.label}
           </span>
-          <span className="font-display text-[10px] tabular-nums text-white/50">
+          <span className="font-display text-sm font-medium tabular-nums text-white/80">
             {String(index + 1).padStart(2, '0')}
           </span>
         </div>

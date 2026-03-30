@@ -95,6 +95,7 @@
   html {
     font-family: 'IBM Plex Sans', sans-serif;
     scroll-behavior: auto; /* Lenis handles smooth scroll */
+    overflow-x: hidden;
   }
 
   body {
@@ -212,14 +213,14 @@ html.lenis, html.lenis body {
 }
 
 ::-webkit-scrollbar-track {
-  background: hsl(var(--background));
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: hsl(var(--border));
+  background: hsl(24, 63%, 47%);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--muted-foreground));
+  background: hsl(24, 63%, 55%);
 }
