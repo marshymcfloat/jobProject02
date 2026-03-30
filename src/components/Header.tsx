@@ -74,19 +74,15 @@ const Header = ({ onOpenNavSheet }: HeaderProps) => {
   return (
     <header className="fixed top-0 left-0 right-0 z-40">
       {/* Topbar - desktop only */}
-      <div
-        className={`hidden lg:block transition-colors duration-500 ${
-          scrolled ? 'bg-card/95 backdrop-blur-sm' : 'bg-transparent'
-        }`}
-      >
+      <div className="hidden lg:block bg-accent">
         <div className="max-w-site mx-auto section-padding">
           <div className="flex items-center justify-between py-2 text-xs font-body tracking-wide">
-            <div className="flex items-center gap-3 text-secondary-foreground">
-              <a href="tel:+4791248032" className="hover:text-foreground transition-colors duration-300">
+            <div className="flex items-center gap-3 text-white/90">
+              <a href="tel:+4791248032" className="hover:text-white transition-colors duration-300">
                 +47 912 48 032
               </a>
             </div>
-            <div className="text-secondary-foreground">
+            <div className="text-white/90">
               Org. nr. 923 077 634
             </div>
           </div>
@@ -109,6 +105,10 @@ const Header = ({ onOpenNavSheet }: HeaderProps) => {
               className="flex items-center gap-3 group"
             >
               <img src={logo} alt="AK Anleggstjenester" className="h-10 lg:h-12 w-auto" />
+              <span className="hidden sm:block font-display text-lg font-bold uppercase tracking-[0.08em] text-foreground leading-tight text-left">
+                AK<br />
+                <span className="text-xs font-semibold tracking-[0.15em] text-accent">Anleggstjenester AS</span>
+              </span>
             </button>
 
             {/* Desktop Nav Links - dead center */}
@@ -165,7 +165,7 @@ const Header = ({ onOpenNavSheet }: HeaderProps) => {
             <div className="hidden lg:block">
               <button
                 onClick={() => handleNavClick('contact')}
-                className="font-display text-sm uppercase tracking-widest px-6 py-2.5 border border-subtle text-secondary-foreground hover:text-foreground hover:border-foreground/20 transition-all duration-300"
+                className="font-display text-sm uppercase tracking-widest px-6 py-2.5 bg-accent text-accent-foreground hover:bg-accent/85 transition-all duration-300 cursor-pointer"
               >
                 Get in Touch
               </button>

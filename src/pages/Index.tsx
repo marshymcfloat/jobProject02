@@ -5,7 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { setLenisInstance } from '@/hooks/use-lock-scroll';
 import Header from '@/components/Header';
 import MobileNavSheet from '@/components/MobileNavSheet';
-import LogoIntro from '@/components/LogoIntro';
+import HeroCinematic from '@/components/HeroCinematic';
 import HeroSection from '@/components/HeroSection';
 import ServicesSection from '@/components/ServicesSection';
 import AboutSection from '@/components/AboutSection';
@@ -14,6 +14,7 @@ import GallerySection from '@/components/GallerySection';
 import ContactSection from '@/components/ContactSection';
 import MapSection from '@/components/MapSection';
 import FooterSection from '@/components/FooterSection';
+import MarqueeStrip from '@/components/MarqueeStrip';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -51,11 +52,12 @@ const Index = () => {
       <MobileNavSheet isOpen={navSheetOpen} onClose={() => setNavSheetOpen(false)} />
 
       <main>
-        <LogoIntro />
+        <HeroCinematic />
         <HeroSection />
 
         {/* ── Light theme: Services → Contact ── */}
         <div className="section-light bg-background text-foreground">
+          <MarqueeStrip />
           <ServicesSection />
           <AboutSection />
           <ReviewsSection />

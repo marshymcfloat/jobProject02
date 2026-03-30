@@ -16,7 +16,13 @@ const FooterSection = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12 mb-16">
           {/* Col 1 — Brand */}
           <div className="md:col-span-2 lg:col-span-1">
-            <img src={logo} alt="AK Anleggstjenester" className="h-10 w-auto mb-5" />
+            <div className="flex items-center gap-3 mb-5">
+              <img src={logo} alt="AK Anleggstjenester" className="h-10 w-auto" />
+              <span className="font-display text-lg font-bold uppercase tracking-[0.08em] text-foreground leading-tight text-left">
+                AK<br />
+                <span className="text-xs font-semibold tracking-[0.15em] text-accent">Anleggstjenester AS</span>
+              </span>
+            </div>
             <p className="font-body text-sm text-secondary-foreground leading-relaxed max-w-xs">
               AK Anleggstjenester AS provides rental of vehicles, machines, and equipment 
               for construction-related work from Drangedal, Telemark.
@@ -25,7 +31,7 @@ const FooterSection = () => {
 
           {/* Col 2 — Navigation */}
           <div>
-            <h4 className="font-display text-xs uppercase tracking-[0.2em] text-muted-foreground mb-4">
+            <h4 className="font-display text-xs uppercase tracking-[0.2em] text-accent mb-4">
               Navigation
             </h4>
             <nav className="space-y-3">
@@ -43,7 +49,7 @@ const FooterSection = () => {
 
           {/* Col 3 — Contact */}
           <div>
-            <h4 className="font-display text-xs uppercase tracking-[0.2em] text-muted-foreground mb-4">
+            <h4 className="font-display text-xs uppercase tracking-[0.2em] text-accent mb-4">
               Contact
             </h4>
             <div className="space-y-3 font-body text-sm text-secondary-foreground">
@@ -59,7 +65,7 @@ const FooterSection = () => {
 
           {/* Col 4 — Social (icons only, none verified) */}
           <div>
-            <h4 className="font-display text-xs uppercase tracking-[0.2em] text-muted-foreground mb-4">
+            <h4 className="font-display text-xs uppercase tracking-[0.2em] text-accent mb-4">
               Follow
             </h4>
             <p className="font-body text-xs text-muted-foreground">

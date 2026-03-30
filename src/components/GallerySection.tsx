@@ -3,12 +3,77 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lightbox from './Lightbox';
 
+import wheelRim from '@/assets/gallery/wheel-rim.jpg';
+import interiorLuxury from '@/assets/gallery/interior-luxury.jpg';
+import excavator from '@/assets/gallery/excavator.jpg';
+import vintageGrille from '@/assets/gallery/vintage-grille.jpg';
+import moodyRoad from '@/assets/gallery/moody-road.jpg';
+import evCharging from '@/assets/gallery/ev-charging.jpg';
+import rimCloseup from '@/assets/gallery/rim-closeup.jpg';
+import carInteriorNight from '@/assets/gallery/car-interior-night.jpg';
+import mirrorRain from '@/assets/gallery/mirror-rain.jpg';
+import steeringDrive from '@/assets/gallery/steering-drive.jpg';
+
 gsap.registerPlugin(ScrollTrigger);
 
-const GALLERY_ITEMS = Array.from({ length: 6 }, (_, i) => ({
-  id: i,
-  aspect: i % 3 === 0 ? 'aspect-[4/5]' : i % 3 === 1 ? 'aspect-[3/2]' : 'aspect-square',
-}));
+/*
+ * Bento grid (desktop 4 cols, 6 rows, no gaps):
+ *
+ * ┌───────────────┬────────┬────────┐
+ * │  1 road       │ 2 rim  │ 3 intN │
+ * │  (2col 2row)  │ (1x1)  │ (1x1)  │
+ * │               ├────────┴────────┤
+ * │               │ 4 excavator     │
+ * ├───────┬───────┤ (2col 2row)     │
+ * │ 5 rim │ 6 grle│                 │
+ * │ (1x1) │ (1x1) ├────────┬───────┤
+ * ├───────┴───────┤ 7 mirr │ 8 EV  │
+ * │ 9 steering    │ (1x1)  │ (1x1) │
+ * │ (2col 1row)   ├────────┴───────┤
+ * │               │ 10 interior    │
+ * └───────────────┤ (2col 1row)    │
+ *                 └────────────────┘
+ *
+ * Mobile: 2 cols, simpler spans
+ */
+
+const GALLERY_ITEMS = [
+  { src: moodyRoad, alt: 'Moody road through forest', label: 'The Journey' },
+  { src: wheelRim, alt: 'Modern black wheel rim', label: 'Precision' },
+  { src: carInteriorNight, alt: 'Luxury car interior at night', label: 'Ambiance' },
+  { src: excavator, alt: 'Yellow excavator at construction site', label: 'Machinery' },
+  { src: rimCloseup, alt: 'Rim detail close-up', label: 'Detail' },
+  { src: vintageGrille, alt: 'Classic Mercedes grille', label: 'Heritage' },
+  { src: mirrorRain, alt: 'Side mirror with rain and warm light', label: 'Atmosphere' },
+  { src: evCharging, alt: 'Electric vehicle charging', label: 'Electric' },
+  { src: steeringDrive, alt: 'Hand on steering wheel, open road', label: 'Drive' },
+  { src: interiorLuxury, alt: 'BMW luxury dashboard', label: 'Craftsmanship' },
+];
+
+/*
+ * Each cell: [colStart, colSpan, rowStart, rowSpan] for the 4-col desktop grid.
+ * Total: 4 cols x 5 rows = 20 cells, all filled.
+ */
+const DESKTOP_GRID: [number, number, number, number][] = [
+  [1, 2, 1, 2], // 1: road (top-left, 2x2 hero)
+  [3, 1, 1, 1], // 2: rim
+  [4, 1, 1, 1], // 3: interior night
+  [3, 2, 2, 2], // 4: excavator (right, 2x2)
+  [1, 1, 3, 1], // 5: rim closeup
+  [2, 1, 3, 1], // 6: grille
+  [1, 1, 4, 1], // 7: mirror rain
+  [2, 1, 4, 1], // 8: EV charging
+  [3, 2, 4, 1], // 9: steering (right wide)
+  [1, 4, 5, 1], // 10: interior luxury (FULL WIDTH bottom)
+];
+
+/* Mobile: simple 2-col, items 1 and 4 span 2 cols */
+const MOBILE_SPANS: Record<number, string> = {
+  0: 'col-span-2', // road — wide
+  3: 'col-span-2', // excavator — wide
+  8: 'col-span-2', // steering — wide
+  9: 'col-span-2', // interior — wide
+};
 
 const GallerySection = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -16,53 +81,72 @@ const GallerySection = () => {
 
   useEffect(() => {
     if (!sectionRef.current) return;
-    const els = sectionRef.current.querySelectorAll('.gallery-item');
+    const els = sectionRef.current.querySelectorAll('.gallery-cell');
     const tweens: gsap.core.Tween[] = [];
     els.forEach((el, i) => {
-      tweens.push(gsap.fromTo(el, { y: 60, opacity: 0 }, {
-        y: 0, opacity: 1, duration: 0.9, delay: i * 0.1, ease: 'power3.out',
-        scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-      }));
+      gsap.set(el, { y: 40, opacity: 0 });
+      tweens.push(
+        gsap.to(el, {
+          y: 0, opacity: 1,
+          duration: 0.7,
+          delay: i * 0.06,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: el, start: 'top 92%', once: true },
+        })
+      );
     });
-    return () => tweens.forEach(t => t.kill());
+    return () => tweens.forEach((t) => t.kill());
   }, []);
 
   return (
     <>
       <section id="gallery" ref={sectionRef} className="section-spacing">
         <div className="max-w-site mx-auto section-padding">
+          {/* Header */}
           <div className="flex items-center gap-3 mb-6">
-            <span className="block w-8 h-px bg-primary" />
-            <span className="font-display text-xs uppercase tracking-[0.25em] text-primary">
+            <span className="block w-8 h-px bg-accent" />
+            <span className="font-display text-xs uppercase tracking-[0.25em] text-accent">
               Gallery
             </span>
           </div>
           <h2
-            className="font-display font-700 uppercase leading-[0.95] text-foreground mb-12 lg:mb-16"
+            className="font-display font-bold uppercase leading-[0.95] text-foreground mb-12 lg:mb-16"
             style={{ fontSize: 'clamp(2rem, 3.5vw, 3.5rem)' }}
           >
             Our Work
           </h2>
 
-          {/* Gallery grid — editorial rhythm */}
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5">
+          {/* ── Desktop bento (md+) ── */}
+          <div className="hidden md:grid grid-cols-4 auto-rows-[200px] lg:auto-rows-[220px] gap-3 lg:gap-4">
+            {GALLERY_ITEMS.map((item, i) => {
+              const [cs, cSpan, rs, rSpan] = DESKTOP_GRID[i];
+              return (
+                <button
+                  key={i}
+                  onClick={() => setLightboxIndex(i)}
+                  className="gallery-cell group relative overflow-hidden rounded-sm cursor-pointer"
+                  style={{
+                    gridColumn: `${cs} / span ${cSpan}`,
+                    gridRow: `${rs} / span ${rSpan}`,
+                  }}
+                >
+                  <GalleryImage item={item} index={i} />
+                </button>
+              );
+            })}
+          </div>
+
+          {/* ── Mobile bento (< md) ── */}
+          <div className="grid md:hidden grid-cols-2 auto-rows-[160px] gap-2">
             {GALLERY_ITEMS.map((item, i) => (
               <button
-                key={item.id}
+                key={i}
                 onClick={() => setLightboxIndex(i)}
-                className={`gallery-item relative overflow-hidden group cursor-pointer ${
-                  i === 0 ? 'col-span-2 lg:col-span-2 aspect-[16/9]' : item.aspect
+                className={`gallery-cell group relative overflow-hidden rounded-sm cursor-pointer ${
+                  MOBILE_SPANS[i] || ''
                 }`}
               >
-                <div className="absolute inset-0 placeholder-media" />
-                <div className="absolute inset-0 bg-background/20 group-hover:bg-background/0 transition-colors duration-500" />
-                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-400">
-                  <div className="w-10 h-10 border border-foreground/40 flex items-center justify-center backdrop-blur-sm">
-                    <svg className="w-4 h-4 text-foreground" fill="none" viewBox="0 0 16 16">
-                      <path d="M2 8h12M8 2v12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                    </svg>
-                  </div>
-                </div>
+                <GalleryImage item={item} index={i} />
               </button>
             ))}
           </div>
@@ -71,14 +155,58 @@ const GallerySection = () => {
 
       <Lightbox
         isOpen={lightboxIndex !== null}
+        images={GALLERY_ITEMS}
         index={lightboxIndex ?? 0}
-        total={GALLERY_ITEMS.length}
         onClose={() => setLightboxIndex(null)}
-        onPrev={() => setLightboxIndex((prev) => (prev !== null && prev > 0 ? prev - 1 : GALLERY_ITEMS.length - 1))}
-        onNext={() => setLightboxIndex((prev) => (prev !== null && prev < GALLERY_ITEMS.length - 1 ? prev + 1 : 0))}
+        onPrev={() =>
+          setLightboxIndex((prev) =>
+            prev !== null ? (prev > 0 ? prev - 1 : GALLERY_ITEMS.length - 1) : 0
+          )
+        }
+        onNext={() =>
+          setLightboxIndex((prev) =>
+            prev !== null ? (prev < GALLERY_ITEMS.length - 1 ? prev + 1 : 0) : 0
+          )
+        }
       />
     </>
   );
 };
 
 export default GallerySection;
+
+/* ── Shared image cell render ── */
+function GalleryImage({ item, index }: { item: typeof GALLERY_ITEMS[number]; index: number }) {
+  return (
+    <>
+      <img
+        src={item.src}
+        alt={item.alt}
+        className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+        loading="lazy"
+        style={{ filter: 'brightness(0.88) contrast(1.05) saturate(0.85)' }}
+      />
+      {/* Hover overlay */}
+      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all duration-500" />
+      {/* Bottom label */}
+      <div className="absolute inset-x-0 bottom-0 p-3 lg:p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out">
+        <div className="flex items-center justify-between">
+          <span className="font-display text-xs uppercase tracking-[0.2em] text-white">
+            {item.label}
+          </span>
+          <span className="font-display text-[10px] tabular-nums text-white/50">
+            {String(index + 1).padStart(2, '0')}
+          </span>
+        </div>
+      </div>
+      {/* Center icon */}
+      <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-400">
+        <div className="w-10 h-10 rounded-full border border-white/40 flex items-center justify-center backdrop-blur-sm bg-white/10">
+          <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 16 16">
+            <path d="M2 8h12M8 2v12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+        </div>
+      </div>
+    </>
+  );
+}

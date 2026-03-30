@@ -2,6 +2,7 @@ import {
   useEffect,
   useRef,
   useCallback,
+  useState,
   type MouseEvent as ReactMouseEvent,
 } from "react";
 import { gsap } from "gsap";
@@ -9,7 +10,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
 import { scrollToTarget } from "@/hooks/use-lock-scroll";
 
-// Use a representative car image for each service category
 import car1a from "@/assets/cars/car1-a.jpg";
 import car2a from "@/assets/cars/car2-a.jpg";
 import car3a from "@/assets/cars/car3-b.jpg";
@@ -56,11 +56,10 @@ const SERVICES = [
   },
 ];
 
-/**
- * Cursor-tracking radial spotlight.
- * Directly writes the full `background` property each frame
- * to avoid browser issues with CSS variables inside gradient syntax.
- */
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ * Cursor-tracking spotlight (warm orange glow)
+ * ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
 const useSpotlightHover = () => {
   const tweenMap = useRef<Map<HTMLElement, gsap.core.Tween>>(new Map());
   const stateMap = useRef<
@@ -80,9 +79,9 @@ const useSpotlightHover = () => {
     overlay: HTMLDivElement,
     state: { v: number; x: number; y: number },
   ) => {
-    const radius = state.v * 900; // px — large enough to cover the full row
+    const radius = state.v * 800;
     overlay.style.opacity = String(state.v);
-    overlay.style.background = `radial-gradient(circle ${radius}px at ${state.x}px ${state.y}px, hsl(200 45% 52%) 0%, hsl(200 40% 46% / 0.75) 30%, hsl(200 30% 40% / 0.25) 65%, transparent 100%)`;
+    overlay.style.background = `radial-gradient(circle ${radius}px at ${state.x}px ${state.y}px, hsl(30 85% 68% / 0.25) 0%, hsl(28 80% 60% / 0.12) 35%, hsl(28 70% 55% / 0.04) 60%, transparent 85%)`;
   };
 
   const onMouseMove = useCallback((e: ReactMouseEvent<HTMLButtonElement>) => {
@@ -102,7 +101,6 @@ const useSpotlightHover = () => {
     const state = getState(e.currentTarget);
     state.x = e.clientX - rect.left;
     state.y = e.clientY - rect.top;
-
     tweenMap.current.get(e.currentTarget)?.kill();
     state.v = 0;
     const tween = gsap.to(state, {
@@ -131,74 +129,112 @@ const useSpotlightHover = () => {
   return { onMouseMove, onMouseEnter, onMouseLeave };
 };
 
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ * ServicesSection
+ * ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
 const ServicesSection = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const imageRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const triggerRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const spotlight = useSpotlightHover();
+  const [openItem, setOpenItem] = useState("");
 
-  // Scroll-triggered reveal for section intro
+  // Scroll-triggered stagger reveal
   useEffect(() => {
     if (!sectionRef.current) return;
-
     const elements = sectionRef.current.querySelectorAll(".reveal-item");
     const tweens: gsap.core.Tween[] = [];
-    elements.forEach((el) => {
-      tweens.push(gsap.fromTo(
-        el,
-        { y: 50, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 1,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 85%",
-            once: true,
+    elements.forEach((el, i) => {
+      tweens.push(
+        gsap.fromTo(
+          el,
+          { y: 40, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.8,
+            delay: i * 0.08,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 88%",
+              once: true,
+            },
           },
-        },
-      ));
+        ),
+      );
     });
-
     return () => tweens.forEach((t) => t.kill());
   }, []);
 
-  // Animate image in when accordion item opens
+  // Animate open accordion item's trigger row (left accent bar + slight lift)
+  useEffect(() => {
+    triggerRefs.current.forEach((btn, id) => {
+      const accent = btn.querySelector("[data-accent-bar]") as HTMLElement;
+      const indexEl = btn.querySelector("[data-index]") as HTMLElement;
+      const isOpen = id === openItem;
+
+      if (accent) {
+        gsap.to(accent, {
+          scaleY: isOpen ? 1 : 0,
+          duration: 0.4,
+          ease: "power3.out",
+        });
+      }
+      if (indexEl) {
+        gsap.to(indexEl, {
+          color: isOpen ? "#c4682a" : "#6b7280",
+          duration: 0.3,
+        });
+      }
+    });
+  }, [openItem]);
+
+  // Animate image reveal on accordion open
   const animateImageIn = useCallback((id: string) => {
     const el = imageRefs.current.get(id);
     if (!el) return;
     gsap.fromTo(
       el,
-      { opacity: 0, scale: 1.06, y: 12 },
-      { opacity: 1, scale: 1, y: 0, duration: 0.7, ease: "power3.out" },
+      { opacity: 0, scale: 1.04, y: 16 },
+      { opacity: 1, scale: 1, y: 0, duration: 0.8, ease: "power3.out" },
     );
   }, []);
 
-  const setImageRef = useCallback((id: string, node: HTMLDivElement | null) => {
-    if (node) {
-      imageRefs.current.set(id, node);
-    } else {
-      imageRefs.current.delete(id);
-    }
-  }, []);
+  const setImageRef = useCallback(
+    (id: string, node: HTMLDivElement | null) => {
+      if (node) imageRefs.current.set(id, node);
+      else imageRefs.current.delete(id);
+    },
+    [],
+  );
+
+  const setTriggerRef = useCallback(
+    (id: string, node: HTMLButtonElement | null) => {
+      if (node) triggerRefs.current.set(id, node);
+      else triggerRefs.current.delete(id);
+    },
+    [],
+  );
 
   return (
     <section
       id="services"
       ref={sectionRef}
-      className="section-spacing industrial-texture"
+      className="section-spacing"
     >
       <div className="max-w-site mx-auto section-padding">
         {/* Section intro */}
         <div className="reveal-item mb-16 lg:mb-24">
           <div className="flex items-center gap-3 mb-6">
-            <span className="block w-8 h-px bg-primary" />
-            <span className="font-display text-xs uppercase tracking-[0.25em] text-primary">
+            <span className="block w-8 h-px bg-accent" />
+            <span className="font-display text-xs uppercase tracking-[0.25em] text-accent">
               Our Services
             </span>
           </div>
           <h2
-            className="font-display font-700 uppercase leading-[0.95] text-foreground mb-6"
+            className="font-display font-bold uppercase leading-[0.95] text-foreground mb-6"
             style={{ fontSize: "clamp(2rem, 4vw, 4rem)" }}
           >
             What We Provide
@@ -213,9 +249,10 @@ const ServicesSection = () => {
         <AccordionPrimitive.Root
           type="single"
           collapsible
-          defaultValue="service-vehicle"
+          defaultValue=""
           className="reveal-item"
           onValueChange={(value) => {
+            setOpenItem(value || "");
             if (value) {
               requestAnimationFrame(() => animateImageIn(value));
             }
@@ -225,53 +262,55 @@ const ServicesSection = () => {
             <AccordionPrimitive.Item
               key={service.id}
               value={service.id}
-              className="group border-t border-border/60 last:border-b"
+              className="group"
             >
-              {/* Trigger — radial spotlight from cursor position */}
               <AccordionPrimitive.Header className="flex">
                 <AccordionPrimitive.Trigger
+                  ref={(node) => setTriggerRef(service.id, node)}
                   onMouseMove={spotlight.onMouseMove}
                   onMouseEnter={spotlight.onMouseEnter}
                   onMouseLeave={spotlight.onMouseLeave}
-                  className="relative flex w-full items-center gap-4 lg:gap-8 py-5 lg:py-7 px-4 lg:px-6 text-left cursor-pointer overflow-hidden data-[state=open]:bg-primary/[0.08]"
+                  className="relative flex w-full items-center gap-4 lg:gap-8 py-6 lg:py-8 px-4 lg:px-8 text-left cursor-pointer overflow-hidden border-b border-border/50 transition-colors duration-300"
                 >
-                  {/* Spotlight overlay — GSAP paints the radial-gradient directly */}
+                  {/* Left accent bar — visible when open */}
+                  <div
+                    data-accent-bar
+                    className="absolute left-0 top-2 bottom-2 w-[3px] bg-accent origin-top rounded-full"
+                    style={{ transform: "scaleY(0)" }}
+                  />
+
+                  {/* Spotlight overlay */}
                   <div
                     data-spotlight
-                    className="pointer-events-none absolute inset-0"
+                    className="pointer-events-none absolute inset-0 rounded-sm"
                     style={{ opacity: 0 }}
-                  />
-                  {/* Grain texture — visible noise on top of spotlight */}
-                  <div
-                    className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-[0.35] mix-blend-overlay"
-                    style={{
-                      backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E")`,
-                      backgroundSize: "150px 150px",
-                    }}
                   />
 
                   {/* Index number */}
-                  <span className="relative z-10 font-display text-xs tabular-nums text-muted-foreground transition-colors duration-300 group-hover:text-white group-data-[state=open]:text-primary shrink-0 w-6 lg:w-8">
+                  <span
+                    data-index
+                    className="relative z-10 font-display text-sm tabular-nums text-muted-foreground shrink-0 w-8 lg:w-10 transition-colors duration-300 group-hover:text-foreground"
+                  >
                     {service.index}
                   </span>
 
                   {/* Title + subtitle */}
                   <div className="relative z-10 flex-1 min-w-0">
                     <span
-                      className="block font-display font-700 uppercase tracking-wide text-secondary-foreground transition-colors duration-300 group-hover:text-white group-data-[state=open]:text-foreground"
-                      style={{ fontSize: "clamp(1.1rem, 2.2vw, 1.75rem)" }}
+                      className="block font-display font-bold uppercase tracking-wide text-foreground/70 transition-colors duration-300 group-hover:text-foreground group-data-[state=open]:text-foreground"
+                      style={{ fontSize: "clamp(1.1rem, 2.2vw, 1.65rem)" }}
                     >
                       {service.title}
                     </span>
-                    <span className="block font-body text-xs text-muted-foreground mt-0.5 transition-colors duration-300 group-hover:text-white/70">
+                    <span className="block font-body text-xs text-muted-foreground mt-1 transition-colors duration-300 group-hover:text-foreground/50">
                       {service.subtitle}
                     </span>
                   </div>
 
-                  {/* Arrow indicator */}
-                  <div className="relative z-10 shrink-0 w-8 h-8 lg:w-10 lg:h-10 border border-border/60 rounded-sm flex items-center justify-center transition-all duration-300 group-hover:border-white/30 group-hover:bg-white/10 group-data-[state=open]:border-primary/50 group-data-[state=open]:bg-primary/10">
+                  {/* Arrow — rotates on open */}
+                  <div className="relative z-10 shrink-0 w-9 h-9 lg:w-11 lg:h-11 rounded-full border border-border/50 flex items-center justify-center transition-all duration-400 group-hover:border-accent/40 group-hover:bg-accent/5 group-data-[state=open]:border-accent group-data-[state=open]:bg-accent/10 group-data-[state=open]:shadow-[0_0_12px_hsl(24_63%_47%/0.15)]">
                     <svg
-                      className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-muted-foreground transition-all duration-300 group-hover:text-white group-data-[state=open]:text-primary group-data-[state=open]:rotate-180"
+                      className="w-4 h-4 text-muted-foreground transition-all duration-400 group-hover:text-foreground group-data-[state=open]:text-accent group-data-[state=open]:rotate-180"
                       fill="none"
                       viewBox="0 0 16 16"
                     >
@@ -287,36 +326,49 @@ const ServicesSection = () => {
                 </AccordionPrimitive.Trigger>
               </AccordionPrimitive.Header>
 
-              {/* Content — full-width image with text overlay */}
+              {/* Expanded content — image card with overlay */}
               <AccordionPrimitive.Content className="overflow-hidden data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up">
-                <div className="pb-4 lg:pb-6">
+                <div className="pt-2 pb-6 lg:pb-8 pl-12 lg:pl-[4.5rem]">
                   <div
                     ref={(node) => setImageRef(service.id, node)}
-                    className="relative aspect-[21/9] lg:aspect-[21/8] rounded-sm overflow-hidden"
+                    className="relative rounded-sm overflow-hidden shadow-lg"
+                    style={{ aspectRatio: "21/9" }}
                   >
                     <img
                       src={service.image}
                       alt={`${service.title} — ${service.subtitle}`}
                       className="absolute inset-0 w-full h-full object-cover"
+                      style={{
+                        filter: "brightness(0.92) contrast(1.08) saturate(0.85)",
+                      }}
                     />
 
-                    {/* Bottom gradient for text legibility */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
+                    {/* Vignette */}
+                    <div
+                      className="absolute inset-0 pointer-events-none"
+                      style={{
+                        background:
+                          "radial-gradient(ellipse at center, transparent 30%, hsl(210 12% 7% / 0.35) 100%)",
+                      }}
+                    />
 
-                    {/* Text overlay at bottom */}
+                    {/* Bottom gradient */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[hsl(210_12%_7%/0.85)] via-[hsl(210_12%_7%/0.3)] to-transparent" />
+
+                    {/* Text overlay */}
                     <div className="absolute inset-x-0 bottom-0 p-5 lg:p-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
                       <div className="max-w-lg">
-                        <span className="font-display text-xs uppercase tracking-[0.2em] text-primary mb-2 block">
+                        <span className="font-display text-xs uppercase tracking-[0.2em] text-accent mb-2 block">
                           {service.subtitle}
                         </span>
-                        <p className="font-body text-sm lg:text-base text-foreground/85 leading-relaxed">
+                        <p className="font-body text-sm lg:text-base text-white/85 leading-relaxed">
                           {service.description}
                         </p>
                       </div>
 
                       <button
                         onClick={() => scrollToTarget("contact")}
-                        className="shrink-0 inline-flex items-center gap-2 font-display text-sm uppercase tracking-widest text-primary hover:text-foreground transition-colors duration-300 cursor-pointer"
+                        className="shrink-0 inline-flex items-center gap-2 font-display text-sm uppercase tracking-widest px-5 py-2.5 bg-accent text-white hover:bg-accent/90 transition-colors duration-300 cursor-pointer rounded-sm"
                       >
                         <span>Inquire</span>
                         <svg
@@ -336,9 +388,8 @@ const ServicesSection = () => {
                     </div>
 
                     {/* Corner badge */}
-                    <div className="absolute top-4 right-4 font-display text-xs uppercase tracking-[0.2em] text-foreground/60 bg-background/50 backdrop-blur-sm px-3 py-1.5 rounded-sm">
-                      {service.index} /{" "}
-                      {String(SERVICES.length).padStart(2, "0")}
+                    <div className="absolute top-4 right-4 font-display text-xs uppercase tracking-[0.2em] text-white/60 bg-black/40 backdrop-blur-sm px-3 py-1.5 rounded-sm">
+                      {service.index} / {String(SERVICES.length).padStart(2, "0")}
                     </div>
                   </div>
                 </div>

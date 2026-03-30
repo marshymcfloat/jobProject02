@@ -3,7 +3,10 @@
     "allow": [
       "Bash(npx tsc:*)",
       "Bash(npx vite:*)",
-      "Bash(xargs grep:*)"
+      "Bash(xargs grep:*)",
+      "Bash(powershell -command \"\\(Get-ItemProperty -Path ''''HKCU:\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Themes\\\\Personalize'''' -ErrorAction SilentlyContinue\\).SystemUsesLightTheme\")",
+      "mcp__nettsaga__pexels_search",
+      "mcp__nettsaga__pexels_download"
     ]
   }
 }

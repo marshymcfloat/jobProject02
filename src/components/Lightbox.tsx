@@ -1,16 +1,22 @@
 import { useEffect, useCallback } from 'react';
 import { useLockScroll } from '@/hooks/use-lock-scroll';
 
+interface LightboxImage {
+  src: string;
+  alt: string;
+  label: string;
+}
+
 interface LightboxProps {
   isOpen: boolean;
+  images: LightboxImage[];
   index: number;
-  total: number;
   onClose: () => void;
   onPrev: () => void;
   onNext: () => void;
 }
 
-const Lightbox = ({ isOpen, index, total, onClose, onPrev, onNext }: LightboxProps) => {
+const Lightbox = ({ isOpen, images, index, onClose, onPrev, onNext }: LightboxProps) => {
   useLockScroll(isOpen);
 
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
@@ -26,7 +32,9 @@ const Lightbox = ({ isOpen, index, total, onClose, onPrev, onNext }: LightboxPro
     }
   }, [isOpen, handleKeyDown]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !images[index]) return null;
+
+  const current = images[index];
 
   return (
     <div
@@ -34,14 +42,14 @@ const Lightbox = ({ isOpen, index, total, onClose, onPrev, onNext }: LightboxPro
       data-lenis-prevent
     >
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-background/95 backdrop-blur-md" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/90 backdrop-blur-md" onClick={onClose} />
 
       {/* Content */}
       <div className="relative z-10 w-full max-w-5xl mx-4">
         {/* Close button */}
         <button
           onClick={onClose}
-          className="absolute -top-12 right-0 w-11 h-11 flex items-center justify-center text-secondary-foreground hover:text-foreground transition-colors"
+          className="absolute -top-12 right-0 w-11 h-11 flex items-center justify-center text-white/60 hover:text-white transition-colors cursor-pointer"
           aria-label="Close lightbox"
         >
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24">
@@ -49,18 +57,20 @@ const Lightbox = ({ isOpen, index, total, onClose, onPrev, onNext }: LightboxPro
           </svg>
         </button>
 
-        {/* Image placeholder */}
-        <div className="aspect-[16/10] placeholder-media rounded-sm overflow-hidden">
-          <div className="absolute inset-0 flex items-center justify-center text-muted-foreground font-display text-sm uppercase tracking-widest">
-            Image {index + 1}
-          </div>
+        {/* Image */}
+        <div className="aspect-[16/10] rounded-sm overflow-hidden bg-black">
+          <img
+            src={current.src}
+            alt={current.alt}
+            className="w-full h-full object-cover"
+          />
         </div>
 
         {/* Controls */}
         <div className="flex items-center justify-between mt-4">
           <button
             onClick={onPrev}
-            className="w-11 h-11 flex items-center justify-center border border-subtle text-secondary-foreground hover:text-foreground hover:border-foreground/20 transition-all"
+            className="w-11 h-11 flex items-center justify-center border border-white/20 text-white/60 hover:text-white hover:border-white/40 transition-all cursor-pointer"
             aria-label="Previous image"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 16 16">
@@ -68,13 +78,18 @@ const Lightbox = ({ isOpen, index, total, onClose, onPrev, onNext }: LightboxPro
             </svg>
           </button>
 
-          <span className="font-display text-xs uppercase tracking-[0.2em] text-muted-foreground">
-            {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-          </span>
+          <div className="text-center">
+            <span className="font-display text-xs uppercase tracking-[0.2em] text-white/40 block">
+              {String(index + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}
+            </span>
+            <span className="font-display text-xs uppercase tracking-[0.15em] text-white/70">
+              {current.label}
+            </span>
+          </div>
 
           <button
             onClick={onNext}
-            className="w-11 h-11 flex items-center justify-center border border-subtle text-secondary-foreground hover:text-foreground hover:border-foreground/20 transition-all"
+            className="w-11 h-11 flex items-center justify-center border border-white/20 text-white/60 hover:text-white hover:border-white/40 transition-all cursor-pointer"
             aria-label="Next image"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 16 16">

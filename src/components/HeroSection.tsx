@@ -99,33 +99,27 @@ const HeroSection = () => {
     const titleSub = section.querySelector('[data-title-sub]') as HTMLElement | null;
     const titlePanel = section.querySelector('[data-title-panel]') as HTMLElement | null;
 
-    /* Overlay elements (from LogoIntro) */
-    const overlay = document.querySelector('[data-logo-overlay]') as HTMLElement | null;
-    const overlayBg = document.querySelector('[data-logo-overlay-bg]') as HTMLElement | null;
-    const overlayLogo = document.querySelector('[data-logo-overlay-logo]') as HTMLElement | null;
-    const overlayHint = document.querySelector('[data-logo-overlay-hint]') as HTMLElement | null;
-    const overlayHeadline = document.querySelector('[data-logo-overlay-headline]') as HTMLElement | null;
-    const overlaySubtitle = document.querySelector('[data-logo-overlay-subtitle]') as HTMLElement | null;
-    const overlayAccent = document.querySelector('[data-logo-overlay-accent]') as HTMLElement | null;
-
     /* Iris wrapper */
     const iris = section.querySelector('[data-hero-iris]') as HTMLElement | null;
 
-    /* ── Reduced-motion bailout ── */
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      if (overlay) gsap.set(overlay, { visibility: 'hidden', pointerEvents: 'none' });
+    /* ── Reduced-motion check ── */
+    const prefersRM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersRM) {
       if (iris) gsap.set(iris, { clipPath: 'none' });
       if (titlePanel) gsap.set(titlePanel, { opacity: 0, visibility: 'hidden' });
       const b0 = q(0, 'brand');
       if (b0) gsap.set(b0, { opacity: 0.20 });
       const g0 = q(0, 'glow');
       if (g0) gsap.set(g0, { opacity: 0.3 });
-      return;
+      // Don't return — still need to create the ScrollTrigger pin below
     }
 
     /* ─────────────────────────────
-     * Initial states
+     * Initial states (skip if reduced motion — already set above)
      * ───────────────────────────── */
+    if (prefersRM) {
+      // Still need the matchMedia + ScrollTrigger pin — fall through below
+    } else {
 
     // Iris closed
     if (iris) gsap.set(iris, { clipPath: 'circle(0% at 50% 50%)' });
@@ -163,8 +157,10 @@ const HeroSection = () => {
       if (dots) gsap.set(dots, { scale: 0, autoAlpha: 0 });
     }
 
+    } // end if (!prefersRM) initial states
+
     /* ─────────────────────────────
-     * Build scroll timeline
+     * Build scroll timeline (ALWAYS created — needed for pin)
      * ───────────────────────────── */
 
     const mm = gsap.matchMedia();
@@ -184,67 +180,26 @@ const HeroSection = () => {
             onUpdate: (self) => {
               const p = self.progress;
 
-              // Trigger overlay dissolve on first scroll
-              if (p > 0.001) dissolveOverlay();
-
               let car = -1;
-              if (p > 0.60) car = 2;
-              else if (p > 0.38) car = 1;
-              else if (p > 0.22) car = 0;
+              if (p > 0.66) car = 2;
+              else if (p > 0.44) car = 1;
+              else if (p > 0.28) car = 0;
               if (car !== activeCarRef.current) {
                 activeCarRef.current = car;
                 setActiveCar(car);
               }
-              if (overlay)
-                overlay.style.pointerEvents = p > 0.14 ? 'none' : 'auto';
-            },
-            onLeave: () => {
-              if (overlay) gsap.set(overlay, { visibility: 'hidden', pointerEvents: 'none' });
             },
           },
         });
 
+        if (prefersRM) return () => {};
+
         /* ═══════════════════════════════════════════════
-         * PHASE 1 — Logo dissolve + Iris + Title card
+         * PHASE 1 — Iris + Title card
          * (0 → 0.15)
-         *
-         * Overlay elements are animated via a SEPARATE
-         * non-scrub timeline triggered by onUpdate, so they
-         * don't conflict with LogoIntro's entrance animation.
          * ═══════════════════════════════════════════════ */
 
-        // Overlay dissolve — triggered once when user first scrolls
-        let overlayDissolved = false;
-        const dissolveOverlay = () => {
-          if (overlayDissolved) return;
-          overlayDissolved = true;
-
-          const dissolveTl = gsap.timeline();
-
-          if (overlayHint)
-            dissolveTl.to(overlayHint, { opacity: 0, duration: 0.3, ease: 'none' }, 0);
-          if (overlaySubtitle)
-            dissolveTl.to(overlaySubtitle, { opacity: 0, duration: 0.3, ease: 'none' }, 0);
-          if (overlayAccent)
-            dissolveTl.to(overlayAccent, { scaleX: 0, opacity: 0, duration: 0.3, ease: 'none' }, 0);
-          if (overlayHeadline)
-            dissolveTl.to(overlayHeadline, { y: -40, opacity: 0, duration: 0.5, ease: 'power2.in' }, 0);
-          if (overlayBg)
-            dissolveTl.to(overlayBg, { opacity: 0, duration: 0.8, ease: 'none' }, 0.1);
-          if (overlayLogo) {
-            dissolveTl.to(overlayLogo, {
-              scale: isDesktop ? 0.25 : 0.3,
-              x: -(window.innerWidth / 2 - (isDesktop ? 80 : 48)),
-              y: -(window.innerHeight / 2 - (isDesktop ? 58 : 38)),
-              duration: 0.8, ease: 'power2.inOut',
-            }, 0);
-            dissolveTl.to(overlayLogo, { opacity: 0, duration: 0.3, ease: 'none' }, 0.6);
-          }
-          if (overlay)
-            dissolveTl.set(overlay, { visibility: 'hidden', pointerEvents: 'none' }, 0.9);
-        };
-
-        // Iris expands (this CAN be in the scrub timeline — it's inside the hero section, not the overlay)
+        // Iris expands
         if (iris)
           tl.to(iris, { clipPath: 'circle(150% at 50% 50%)', duration: 0.14, ease: 'power2.out' }, 0.02);
 
@@ -302,7 +257,7 @@ const HeroSection = () => {
    * ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
   return (
-    <div id="hero">
+    <div>
       <section
         ref={sectionRef}
         className="h-svh relative overflow-hidden bg-background"
@@ -385,12 +340,12 @@ const HeroSection = () => {
               <div key={car.id} className="flex flex-col items-center gap-1.5">
                 <div
                   className={`w-0.5 transition-all duration-500 ${
-                    i === activeCar ? 'h-8 bg-primary' : 'h-4 bg-muted-foreground/30'
+                    i === activeCar ? 'h-8 bg-accent' : 'h-4 bg-muted-foreground/30'
                   }`}
                 />
                 <span
                   className={`font-display text-[9px] uppercase tracking-widest transition-colors duration-300 ${
-                    i === activeCar ? 'text-primary' : 'text-muted-foreground/40'
+                    i === activeCar ? 'text-accent' : 'text-muted-foreground/40'
                   }`}
                 >
                   {String(i + 1).padStart(2, '0')}
@@ -802,7 +757,7 @@ function CarPanel({
                       onClick={() => onGoToImage(carIdx, i)}
                       className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
                         i === galleryIndex
-                          ? 'w-6 bg-primary'
+                          ? 'w-6 bg-accent'
                           : 'w-1.5 bg-muted-foreground/40 hover:bg-muted-foreground/60'
                       }`}
                       aria-label={`View image ${i + 1}`}

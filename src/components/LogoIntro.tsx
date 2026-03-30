@@ -161,7 +161,7 @@ const LogoIntro = () => {
   }, []);
 
   return (
-    <div data-logo-overlay className="fixed inset-0 z-50">
+    <div data-logo-overlay className="fixed inset-0 z-50 pointer-events-none">
       {/* Solid dark background */}
       <div data-logo-overlay-bg className="absolute inset-0 bg-background" />
 

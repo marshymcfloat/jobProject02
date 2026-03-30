@@ -147,6 +147,15 @@
     @apply py-16 md:py-24 lg:py-32;
   }
 
+  /* Marquee infinite scroll */
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .animate-marquee {
+    animation: marquee 25s linear infinite;
+  }
+
   /* Placeholder media styling */
   .placeholder-media {
     background: linear-gradient(
