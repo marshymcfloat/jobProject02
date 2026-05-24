@@ -138,7 +138,7 @@ const Header = ({ onOpenNavSheet }: HeaderProps) => {
                     onMouseEnter={handleDropdownEnter}
                     onMouseLeave={handleDropdownLeave}
                   >
-                    <button className="font-display text-sm font-medium tracking-wide text-secondary-foreground hover:text-foreground transition-colors duration-300 py-4">
+                    <button className="font-display text-base lg:text-lg font-medium tracking-wide text-secondary-foreground hover:text-foreground transition-colors duration-300 py-4">
                       {t(link.key)}
                       <svg
                         className="inline-block ml-1.5 w-3 h-3"
@@ -177,7 +177,7 @@ const Header = ({ onOpenNavSheet }: HeaderProps) => {
                   <button
                     key={link.key}
                     onClick={() => handleNavClick(link.target)}
-                    className="font-display text-sm font-medium tracking-wide text-secondary-foreground hover:text-foreground transition-colors duration-300"
+                    className="font-display text-base lg:text-lg font-medium tracking-wide text-secondary-foreground hover:text-foreground transition-colors duration-300"
                   >
                     {t(link.key)}
                   </button>

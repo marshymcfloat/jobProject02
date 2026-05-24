@@ -265,16 +265,16 @@ const HeroCinematic = () => {
           <p className="font-body text-sm md:text-base lg:text-lg text-white/90 tracking-wide text-center mb-10 lg:mb-12">
             {t("intro.subtitle")}
           </p>
-          <div className="flex flex-wrap justify-center gap-4">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:justify-center gap-3 sm:gap-4 w-full px-4 sm:px-0 sm:w-auto">
             <button
               onClick={() => scrollToTarget("services")}
-              className="font-display text-sm font-bold tracking-wide px-8 py-3.5 bg-accent text-accent-foreground hover:bg-accent/90 transition-colors duration-300 cursor-pointer"
+              className="font-display text-sm font-bold tracking-wide w-full sm:w-auto px-8 py-3.5 bg-accent text-accent-foreground hover:bg-accent/90 transition-colors duration-300 cursor-pointer"
             >
               {t("hero.exploreFleet")}
             </button>
             <button
               onClick={() => scrollToTarget("contact")}
-              className="font-display text-sm font-bold tracking-wide px-8 py-3.5 bg-white/20 backdrop-blur-sm text-white border border-white/30 rounded-lg hover:bg-white/30 transition-all duration-300 cursor-pointer"
+              className="font-display text-sm font-bold tracking-wide w-full sm:w-auto px-8 py-3.5 bg-white/20 backdrop-blur-sm text-white border border-white/30 rounded-lg hover:bg-white/30 transition-all duration-300 cursor-pointer"
             >
               {t("hero.contactUs")}
             </button>

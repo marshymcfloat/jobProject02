@@ -668,7 +668,7 @@ const AboutSection = () => {
                   <div
                     key={svc.num}
                     data-card
-                    className="border border-white/10 p-3 md:p-5 lg:p-6 bg-white/[0.03] backdrop-blur-sm hover:border-accent/40 hover:bg-accent/[0.05] transition-all duration-300 cursor-pointer"
+                    className="border border-white/20 p-3 md:p-5 lg:p-6 bg-black/70 hover:border-accent/60 hover:bg-black/85 transition-all duration-300 cursor-pointer shadow-lg"
                   >
                     <span className="font-display text-[10px] md:text-sm font-semibold text-accent tabular-nums tracking-normal block mb-1 md:mb-2">
                       {svc.num}
